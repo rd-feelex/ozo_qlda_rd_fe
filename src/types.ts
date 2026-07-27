@@ -27,6 +27,8 @@ export type ProjectNode = {
   dept: string | null
   after: string[]
   attachments?: Attachment[]
+  // Tên riêng lưu trên node (để dự án cũ giữ bố cục cũ khi quy trình đổi). Hiển thị dùng node_name.
+  name?: string | null
   node_name?: string
   stage?: string
   // Mốc ngày dự kiến cố định, chốt lúc tạo dự án (không trôi theo tiến độ).

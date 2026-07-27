@@ -563,8 +563,8 @@ export function MilestonePage() {
             </span>
           )}
           <span style={{ color: '#64748b' }}>
-            Mỗi chip = 1 bước (cả 27), vị trí = tuần hoàn thành (thực tế nếu có, nếu chưa thì dự
-            kiến). Click chip → mở dự án.
+            Mỗi chip = 1 bước (mọi bước của dự án), vị trí = tuần hoàn thành (thực tế nếu có, nếu
+            chưa thì dự kiến). Click chip → mở dự án.
           </span>
         </div>
       </div>

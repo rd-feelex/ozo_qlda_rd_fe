@@ -1,4 +1,4 @@
-// Sơ đồ quy trình chuẩn 27 bước (A–G) để vẽ dạng flowchart (giống draw.io).
+// Sơ đồ quy trình chuẩn 26 bước (A–G) để vẽ dạng flowchart (giống draw.io).
 // ĐỒNG BỘ THỦ CÔNG với backend: src/constants/workflowNodes.js
 // (đây là dữ liệu tham chiếu tĩnh của quy trình mẫu, không phải dữ liệu 1 dự án cụ thể).
 
@@ -28,11 +28,10 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
   { code: 'C4', stage: 'C', stageName: 'Bao bì', name: 'Thiết kế bao bì', dept: 'TK', duration: 7, after: ['E1', 'C3'] },
   { code: 'C5', stage: 'C', stageName: 'Bao bì', name: 'Thiết kế duyệt in', dept: 'TK', duration: 3, after: ['E2'] },
   { code: 'D1', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Đánh giá khả thi công bố', dept: '', duration: 5, after: ['B8'] },
-  { code: 'D2', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Đánh giá khả thi sản xuất', dept: 'PP', duration: 5, after: ['B7'] },
-  { code: 'D3', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Pha mẫu và sửa mẫu', dept: 'PP', duration: 20, after: ['D2'] },
-  { code: 'D4', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Phê duyệt NCC gia công', dept: 'PP', duration: 7, after: ['D3'] },
-  { code: 'D5', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Theo dõi độ ổn định chính thức tại nhà máy', dept: 'PP', duration: 90, after: ['D4'] },
-  { code: 'E1', stage: 'E', stageName: 'Công bố', name: 'Soạn hồ sơ công bố', dept: '', duration: 7, after: ['D4'] },
+  { code: 'D2', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Pha mẫu & sửa mẫu', dept: 'PP', duration: 25, after: ['B7'] },
+  { code: 'D3', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Phê duyệt NCC gia công', dept: 'PP', duration: 7, after: ['D2'] },
+  { code: 'D4', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Theo dõi độ ổn định chính thức tại nhà máy', dept: 'PP', duration: 90, after: ['D3'] },
+  { code: 'E1', stage: 'E', stageName: 'Công bố', name: 'Soạn hồ sơ công bố', dept: '', duration: 7, after: ['D3'] },
   { code: 'E2', stage: 'E', stageName: 'Công bố', name: 'Duyệt hồ sơ', dept: '', duration: 15, after: ['C4'] },
   { code: 'E3', stage: 'E', stageName: 'Công bố', name: 'Đăng ký quảng cáo', dept: 'PC', duration: 20, after: ['E2'] },
   { code: 'F1', stage: 'F', stageName: 'Ra mắt & Truyền thông', name: 'Đào tạo sản phẩm', dept: 'RD', duration: 14, after: ['E2'] },

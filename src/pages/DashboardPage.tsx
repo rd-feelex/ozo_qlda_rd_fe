@@ -601,7 +601,7 @@ export function DashboardPage() {
                                           Tạo dự án mới
                                     </h3>
                                     <div className="modal-sub create-modal-sub">
-                                          Tạo dự án mới sẽ khởi tạo đủ 27 bước
+                                          Tạo dự án mới sẽ khởi tạo đủ 26 bước
                                           với trạng thái "Chưa làm".
                                     </div>
                                     <div className="create-form-layout">

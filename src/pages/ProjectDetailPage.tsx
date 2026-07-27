@@ -536,7 +536,7 @@ export function ProjectDetailPage() {
                                           Sửa thông tin dự án
                                     </h3>
                                     <div className="modal-sub edit-modal-sub">
-                                          Tạo dự án mới sẽ khởi tạo đủ 27 bước
+                                          Tạo dự án mới sẽ khởi tạo đủ 26 bước
                                           với trạng thái "Chưa làm".
                                     </div>
 
