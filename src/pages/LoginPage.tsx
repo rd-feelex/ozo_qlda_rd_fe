@@ -43,7 +43,7 @@ export function LoginPage() {
     }
   }
 
-  // Vào xem nhanh, không cần mã: chỉ mở bảng "Ngày hàng về" (G4) ở Milestone.
+  // Vào xem nhanh, không cần mã: chỉ mở bảng "Ngày hàng về" (G3) ở Milestone.
   async function handleGuest() {
     resetMessages()
     setBusy(true)

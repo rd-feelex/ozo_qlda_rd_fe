@@ -47,7 +47,7 @@ export function AppLayout() {
                         <div>
                               <h1>Quản lý dự án ra mắt sản phẩm - Feelex</h1>
                               <div className="subtitle">
-                                    React + Node.js + Supabase · 28 bước · 7
+                                    React + Node.js + Supabase · 27 bước · 7
                                     nhánh A–G · ngày dự kiến tự tính theo
                                     dependency
                               </div>

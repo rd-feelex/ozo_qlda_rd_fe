@@ -10,7 +10,7 @@ import { api, clearToken, getToken, setToken } from './api'
 import { toPicArray } from './picMembers'
 
 // 'guest' = khách bấm nút "Chỉ xem" ở trang đăng nhập: không sửa gì, và chỉ thấy
-// bảng Ngày hàng về (G4) trong trang Milestone.
+// bảng Ngày hàng về (G3) trong trang Milestone.
 export type Role = 'guest' | 'viewer' | 'PIC' | 'manager'
 
 export type AuthUser = {

@@ -186,7 +186,7 @@ type GanttTableProps = {
   projectColLabel: string
   chipLabel?: (step: Step) => string
   // true -> chip ghi thêm TÊN BƯỚC dưới mã (cột tuần rộng ra để chứa). Bảng chỉ
-  // có 1 loại bước (vd G4 Nhập kho) thì để false — tên nào cũng như nhau.
+  // có 1 loại bước (vd G3 Sản xuất lô đầu) thì để false — tên nào cũng như nhau.
   showName?: boolean
   legend: React.ReactNode
   onChipClick: (projectId: number) => void
@@ -301,7 +301,7 @@ function GanttTable({
 
 export function MilestonePage() {
   const navigate = useNavigate()
-  // Khách "chỉ xem": trang này rút gọn còn đúng bảng 🚚 Ngày hàng về (G4).
+  // Khách "chỉ xem": trang này rút gọn còn đúng bảng 🚚 Ngày hàng về (G3).
   const { isGuest } = useAuth()
   const [data, setData] = useState<ProjectDetail[] | null>(null)
   const [loading, setLoading] = useState(true)
@@ -341,10 +341,10 @@ export function MilestonePage() {
     () => (data && !isGuest ? buildGantt(data, (n) => deptMatch(n), !!filterDept) : null),
     [data, filterDept, isGuest],
   )
-  const g4 = useMemo(
+  const g3 = useMemo(
     () =>
       data
-        ? buildGantt(data, (n) => n.node_id === 'G4' && deptMatch(n), !!filterDept)
+        ? buildGantt(data, (n) => n.node_id === 'G3' && deptMatch(n), !!filterDept)
         : null,
     [data, filterDept],
   )
@@ -516,10 +516,10 @@ export function MilestonePage() {
     </div>
   )
 
-  const g4Legend = (
+  const g3Legend = (
     <div className="mstone-legend">
       <span className="item">
-        <span className="mstone-chip mstone-G">G4</span>G4 — Nhập kho (hàng về)
+        <span className="mstone-chip mstone-G">G3</span>G3 — Sản xuất lô đầu và kiểm nghiệm (hàng về)
       </span>
       <span style={{ marginLeft: 'auto', fontStyle: 'italic', color: '#94a3b8' }}>
         Vị trí = tuần hàng về (thực tế nếu có, nếu chưa thì dự kiến)
@@ -580,30 +580,30 @@ export function MilestonePage() {
       )}
 
       <div className="project-header" style={{ margin: isGuest ? '0 0 14px' : '22px 0 14px' }}>
-        <h2>🚚 Ngày hàng về (chỉ bước G4 — Nhập kho)</h2>
+        <h2>🚚 Ngày hàng về (chỉ bước G3 — Sản xuất lô đầu và kiểm nghiệm)</h2>
         <div className="meta">
-          {g4?.minDate && (
+          {g3?.minDate && (
             <span>
-              <strong>Khoảng:</strong> {fmtDate(g4.minDate)} – {fmtDate(g4.maxDate as Date)} (
-              {g4.weeks.length} tuần)
+              <strong>Khoảng:</strong> {fmtDate(g3.minDate)} – {fmtDate(g3.maxDate as Date)} (
+              {g3.weeks.length} tuần)
             </span>
           )}
           <span style={{ color: '#64748b' }}>
-            Lịch theo tuần, chỉ hiển thị bước G4. Chip ghi ngày hàng về.
+            Lịch theo tuần, chỉ hiển thị bước G3. Chip ghi ngày hàng về.
             {isGuest ? ' Di chuột lên chip để xem chi tiết.' : ' Click → mở dự án.'}
           </span>
         </div>
       </div>
-      {g4 && (
+      {g3 && (
         <GanttTable
-          gantt={g4}
+          gantt={g3}
           projectColLabel="Dự án"
           chipLabel={(s) =>
             String(s.end.getDate()).padStart(2, '0') +
             '/' +
             String(s.end.getMonth() + 1).padStart(2, '0')
           }
-          legend={g4Legend}
+          legend={g3Legend}
           // Khách chỉ xem không vào được trang dự án -> click không làm gì.
           onChipClick={isGuest ? () => {} : openProject}
         />

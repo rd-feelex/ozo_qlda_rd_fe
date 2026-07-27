@@ -1,4 +1,4 @@
-// Sơ đồ quy trình chuẩn 28 bước (A–G) để vẽ dạng flowchart (giống draw.io).
+// Sơ đồ quy trình chuẩn 27 bước (A–G) để vẽ dạng flowchart (giống draw.io).
 // ĐỒNG BỘ THỦ CÔNG với backend: src/constants/workflowNodes.js
 // (đây là dữ liệu tham chiếu tĩnh của quy trình mẫu, không phải dữ liệu 1 dự án cụ thể).
 
@@ -38,9 +38,8 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
   { code: 'F1', stage: 'F', stageName: 'Ra mắt & Truyền thông', name: 'Đào tạo sản phẩm', dept: 'RD', duration: 14, after: ['E2'] },
   { code: 'F2', stage: 'F', stageName: 'Ra mắt & Truyền thông', name: 'Chuẩn bị launching', dept: 'Sale', duration: 30, after: ['F1'] },
   { code: 'G1', stage: 'G', stageName: 'Sản xuất lô đầu', name: 'Xây dựng tài liệu sản xuất', dept: 'RD', duration: 3, after: ['C5'] },
-  { code: 'G2', stage: 'G', stageName: 'Sản xuất lô đầu', name: 'Sản xuất lô đầu và kiểm nghiệm', dept: 'PP', duration: 60, after: ['G1'] },
-  { code: 'G3', stage: 'G', stageName: 'Sản xuất lô đầu', name: 'Kiểm tra cảm quan mẫu', dept: 'RD', duration: 8, after: ['G2'] },
-  { code: 'G4', stage: 'G', stageName: 'Sản xuất lô đầu', name: 'Nhập kho', dept: 'PP', duration: 3, after: ['G3'] },
+  { code: 'G2', stage: 'G', stageName: 'Sản xuất lô đầu', name: 'Kiểm tra cảm quan mẫu', dept: 'RD', duration: 8, after: ['G1'] },
+  { code: 'G3', stage: 'G', stageName: 'Sản xuất lô đầu', name: 'Sản xuất lô đầu và kiểm nghiệm', dept: 'PP', duration: 60, after: ['G2'] },
 ]
 
 // Màu theo giai đoạn (viền + nền nhạt).
