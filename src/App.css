@@ -1937,3 +1937,145 @@ label {
             align-self: flex-end;
       }
 }
+
+/* ==================================================================
+   UI REFRESH — tinh chỉnh phần nhìn cho đồng bộ, đẹp, đơn giản.
+   Đặt CUỐI FILE để đè các rule phía trên (cùng độ đặc hiệu, sau hơn).
+   Chỉ đổi màu/bo góc/bóng/hiệu ứng/focus — KHÔNG đổi layout/cấu trúc.
+   ================================================================== */
+
+/* ----- Nút bấm: bo góc thống nhất, hover mượt, có vòng focus ----- */
+.btn {
+      border-radius: var(--r-sm);
+      transition: background var(--t), color var(--t), border-color var(--t),
+            box-shadow var(--t), transform var(--t);
+}
+.btn:active {
+      transform: translateY(1px);
+}
+.btn:focus-visible {
+      outline: none;
+      box-shadow: var(--ring);
+}
+.btn.primary {
+      background: var(--accent);
+      box-shadow: 0 2px 10px rgba(217, 119, 6, 0.28);
+}
+.btn.primary:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.34);
+}
+.btn.action-btn {
+      border-color: var(--border-strong);
+      border-radius: var(--r-sm);
+}
+.btn.action-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: #fff;
+}
+.btn.sm {
+      border-radius: 7px;
+}
+
+/* ----- Thanh tiêu đề: dính trên + đổ bóng nhẹ tạo chiều sâu ----- */
+.appbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+
+/* ----- Thẻ (card): đồng bộ viền, bo góc 12px, bóng mềm ----- */
+.project-card,
+.project-header,
+.project-info-card,
+.stat-card,
+.report-card,
+.dashboard-filters,
+.stage-group,
+.mstone-wrap,
+.fb-card {
+      border-color: var(--border);
+      border-radius: var(--r);
+      box-shadow: var(--shadow-sm);
+}
+
+/* Thẻ bấm được thì nhấc nhẹ khi rê chuột */
+.project-card {
+      transition: border-color var(--t), box-shadow var(--t), transform var(--t);
+}
+.project-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+      border-color: var(--border-strong);
+}
+.stat-card {
+      transition: box-shadow var(--t), transform var(--t);
+}
+.stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+}
+
+/* ----- Ô nhập: viền + vòng focus thống nhất theo màu thương hiệu ----- */
+input,
+select,
+textarea {
+      transition: border-color var(--t), box-shadow var(--t);
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: var(--ring);
+}
+/* Đồng bộ vòng focus cho các modal có style focus riêng */
+.create-project-modal input:focus,
+.create-project-modal select:focus,
+.login-form input:focus {
+      border-color: var(--brand);
+      box-shadow: var(--ring);
+}
+
+/* ----- Hộp thoại: nền mờ + bóng sâu, bo góc mềm ----- */
+.modal-backdrop {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      padding: 20px;
+}
+.modal-card,
+.create-project-modal,
+.edit-project-modal,
+.img-preview-card,
+.notes-modal {
+      border-radius: var(--r);
+      box-shadow: var(--shadow-lg);
+}
+
+/* ----- Nhãn trạng thái/vai trò: bo tròn viên thuốc ----- */
+.status-pill,
+.role-badge {
+      border-radius: var(--pill);
+      letter-spacing: 0.2px;
+}
+
+/* ----- Bảng: dòng đổi nền mượt khi rê chuột ----- */
+.node-table tbody tr,
+.report-table tbody tr {
+      transition: background var(--t);
+}
+
+/* ----- Toast & Login: bóng nổi rõ ----- */
+.toast {
+      border-radius: var(--r-sm);
+      box-shadow: var(--shadow-lg);
+}
+.login-card {
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--border);
+}
+

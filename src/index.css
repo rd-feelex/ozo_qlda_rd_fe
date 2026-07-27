@@ -1,10 +1,85 @@
+/* ================= Design tokens & nền tảng =================
+   Bộ biến dùng chung cho toàn app (màu, bo góc, bóng, hiệu ứng).
+   Chỉnh 1 chỗ ở đây -> đổi hài hòa cả trang. */
+:root {
+  /* Thương hiệu */
+  --brand: #2e5266;
+  --brand-hover: #24404f;
+  --accent: #d97706;
+  --accent-hover: #b45309;
+  --accent-soft: #fef3e2;
+
+  /* Nền & viền */
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;
+  --border: #e6ebf1;
+  --border-strong: #d3dbe6;
+
+  /* Chữ */
+  --text: #0f172a;
+  --text-2: #475569;
+  --text-3: #8592a3;
+
+  /* Bo góc */
+  --r-sm: 8px;
+  --r: 12px;
+  --r-lg: 16px;
+  --pill: 999px;
+
+  /* Bóng đổ mềm, nhiều lớp */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow: 0 4px 14px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.16);
+
+  /* Vòng focus & chuyển động */
+  --ring: 0 0 0 3px rgba(46, 82, 102, 0.18);
+  --t: 0.16s ease;
+
+  --font: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  background: #f8fafc;
-  color: #1f2937;
-  font-family: 'Segoe UI', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 #root {
   min-height: 100vh;
+}
+
+::selection {
+  background: rgba(217, 119, 6, 0.2);
+}
+
+/* Thanh cuộn mảnh, hài hòa với nền */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c4cdda transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #c4cdda;
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: #a9b4c4;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
 }
