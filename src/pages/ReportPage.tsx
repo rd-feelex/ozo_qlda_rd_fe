@@ -6,8 +6,10 @@ import type { ProjectDetail, ProjectNode } from '../types'
 import { formatLocalDate, getStatusClass } from '../utils'
 import { usePicMembers, picMemberDepts, picText, toPicArray } from '../picMembers'
 import { exportStyledXlsx } from '../excelStyle'
+import { STATUS_OPTIONS } from '../constants'
+import { useStickyState } from '../stickyState'
 
-type ReportPeriod = 'today' | 'week' | 'month' | 'all'
+type ReportPeriod = 'today' | 'week' | 'month' | 'all' | 'custom'
 
 type ReportItem = {
   project: ProjectDetail
@@ -36,9 +38,32 @@ function isoOf(d: Date): string {
   )
 }
 
-function getReportRange(period: ReportPeriod) {
+function getReportRange(period: ReportPeriod, customFrom?: string, customTo?: string) {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
+
+  // Khoảng ngày tự chọn (từ – đến), tính theo NGÀY DỰ KIẾN.
+  if (period === 'custom') {
+    const start = parseDate(customFrom)
+    const end = parseDate(customTo)
+    if (!start || !end) {
+      // Chưa chọn đủ 2 đầu ngày -> không lọc ra bước nào.
+      return {
+        start: new Date(2999, 11, 31),
+        end: new Date(1970, 0, 1),
+        label: 'Chọn đủ Từ ngày – Đến ngày',
+      }
+    }
+    end.setHours(23, 59, 59, 999)
+    if (start.getTime() > end.getTime()) {
+      return { start, end, label: 'Từ ngày phải trước Đến ngày' }
+    }
+    return {
+      start,
+      end,
+      label: `${formatLocalDate(start)} – ${formatLocalDate(end)}`,
+    }
+  }
 
   if (period === 'all') {
     const start = new Date(1970, 0, 1)
@@ -93,12 +118,27 @@ function isToday(due: Date) {
 
 export function ReportPage() {
   const navigate = useNavigate()
+  const now = new Date()
   const [data, setData] = useState<ProjectDetail[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [reportPeriod, setReportPeriod] = useState<ReportPeriod>('month')
-  const [filterDept, setFilterDept] = useState('')
-  const [filterPic, setFilterPic] = useState('')
+  // Bộ lọc dùng useStickyState -> mở 1 dự án rồi Back vẫn giữ nguyên lựa chọn.
+  const [reportPeriod, setReportPeriod] = useStickyState<ReportPeriod>(
+    'report.period',
+    'month',
+  )
+  // Khoảng ngày tự chọn — mặc định = tháng hiện tại.
+  const [customFrom, setCustomFrom] = useStickyState(
+    'report.customFrom',
+    isoOf(new Date(now.getFullYear(), now.getMonth(), 1)),
+  )
+  const [customTo, setCustomTo] = useStickyState(
+    'report.customTo',
+    isoOf(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
+  )
+  const [filterDept, setFilterDept] = useStickyState('report.filterDept', '')
+  const [filterPic, setFilterPic] = useStickyState('report.filterPic', '')
+  const [filterStatus, setFilterStatus] = useStickyState('report.filterStatus', '')
   const [showExport, setShowExport] = useState(false)
   const [exportFrom, setExportFrom] = useState('')
   const [exportTo, setExportTo] = useState('')
@@ -161,9 +201,12 @@ export function ReportPage() {
     }
   }, [data])
 
-  const reportRange = useMemo(() => getReportRange(reportPeriod), [reportPeriod])
+  const reportRange = useMemo(
+    () => getReportRange(reportPeriod, customFrom, customTo),
+    [reportPeriod, customFrom, customTo],
+  )
 
-  const hasRespFilter = !!(filterDept || filterPic)
+  const hasRespFilter = !!(filterDept || filterPic || filterStatus)
 
   const reportItems = useMemo((): ReportItem[] => {
     if (!data) return []
@@ -171,8 +214,10 @@ export function ReportPage() {
     for (const p of data) {
       const dates = computeAllDates(p)
       for (const n of p.nodes) {
-        // Báo cáo deadline tổng: lấy MỌI trạng thái, chỉ trừ 'Bỏ qua'.
-        if (n.status === 'Bỏ qua') continue
+        // Báo cáo deadline tổng: lấy MỌI trạng thái, chỉ trừ 'Bỏ qua'
+        // (trừ khi người dùng chọn đúng trạng thái 'Bỏ qua' để xem).
+        if (n.status === 'Bỏ qua' && filterStatus !== 'Bỏ qua') continue
+        if (filterStatus && n.status !== filterStatus) continue
         // Lọc thêm theo Phòng / PIC (nếu có chọn).
         const dept = (n.dept || '').trim()
         if (filterDept && dept !== filterDept) continue
@@ -192,7 +237,7 @@ export function ReportPage() {
     }
     items.sort((a, b) => a.due.getTime() - b.due.getTime())
     return items
-  }, [data, reportRange, filterDept, filterPic])
+  }, [data, reportRange, filterDept, filterPic, filterStatus])
 
   const openProject = (projectId: number) => {
     navigate(`/projects/${projectId}`)
@@ -200,8 +245,13 @@ export function ReportPage() {
 
   // Mở hộp thoại xuất Excel; mặc định phạm vi = kỳ đang xem.
   const openExport = () => {
-    setExportFrom(isoOf(reportRange.start))
-    setExportTo(isoOf(reportRange.end))
+    if (reportPeriod === 'custom') {
+      setExportFrom(customFrom)
+      setExportTo(customTo)
+    } else {
+      setExportFrom(isoOf(reportRange.start))
+      setExportTo(isoOf(reportRange.end))
+    }
     setExportMsg(null)
     setShowExport(true)
   }
@@ -225,8 +275,9 @@ export function ReportPage() {
     for (const p of data) {
       const dates = computeAllDates(p)
       for (const n of p.nodes) {
-        if (n.status === 'Bỏ qua') continue
-        // Lọc theo Phòng / PIC — khớp đúng bảng đang hiển thị.
+        if (n.status === 'Bỏ qua' && filterStatus !== 'Bỏ qua') continue
+        // Lọc theo Trạng thái / Phòng / PIC — khớp đúng bảng đang hiển thị.
+        if (filterStatus && n.status !== filterStatus) continue
         if (filterDept && (n.dept || '').trim() !== filterDept) continue
         if (filterPic && !toPicArray(n.pic).includes(filterPic)) continue
         const due = dates[n.node_id]?.due
@@ -327,7 +378,11 @@ export function ReportPage() {
               {reportRange.label}
               {hasRespFilter &&
                 ' · ' +
-                  [filterDept && `Phòng: ${filterDept}`, filterPic && `PIC: ${filterPic}`]
+                  [
+                    filterDept && `Phòng: ${filterDept}`,
+                    filterPic && `PIC: ${filterPic}`,
+                    filterStatus && `Trạng thái: ${filterStatus}`,
+                  ]
                     .filter(Boolean)
                     .join(' · ')}
             </span>
@@ -344,6 +399,40 @@ export function ReportPage() {
               <option value="week">Tuần này (T2 – CN)</option>
               <option value="month">Tháng này</option>
               <option value="all">Tất cả</option>
+              <option value="custom">Khoảng ngày tự chọn…</option>
+            </select>
+            {reportPeriod === 'custom' && (
+              <>
+                <label className="filter-date">
+                  Từ{' '}
+                  <input
+                    type="date"
+                    value={customFrom}
+                    max={customTo || undefined}
+                    onChange={(e) => setCustomFrom(e.target.value)}
+                  />
+                </label>
+                <label className="filter-date">
+                  Đến{' '}
+                  <input
+                    type="date"
+                    value={customTo}
+                    min={customFrom || undefined}
+                    onChange={(e) => setCustomTo(e.target.value)}
+                  />
+                </label>
+              </>
+            )}
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+            >
+              <option value="">Tất cả trạng thái</option>
+              {STATUS_OPTIONS.map((s) => (
+                <option key={s} value={s}>
+                  Trạng thái: {s}
+                </option>
+              ))}
             </select>
             <select value={filterDept} onChange={(e) => setFilterDept(e.target.value)}>
               <option value="">Tất cả phòng</option>
@@ -371,6 +460,7 @@ export function ReportPage() {
                 onClick={() => {
                   setFilterDept('')
                   setFilterPic('')
+                  setFilterStatus('')
                 }}
               >
                 Xoá lọc

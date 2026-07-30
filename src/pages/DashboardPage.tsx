@@ -6,6 +6,7 @@ import { computeAllDates, lateDays } from "../datePlanner";
 import { useAuth } from "../auth";
 import { exportStyledXlsx } from "../excelStyle";
 import { picText } from "../picMembers";
+import { useStickyState } from "../stickyState";
 import {
       PRODUCT_CATEGORIES,
       PRODUCT_GROUPS,
@@ -19,13 +20,23 @@ export function DashboardPage() {
       const [loading, setLoading] = useState(true);
       const [error, setError] = useState<string | null>(null);
       const [showCreate, setShowCreate] = useState(false);
-      const [filterCode, setFilterCode] = useState("");
+      // Bộ lọc dùng useStickyState -> mở 1 dự án rồi Back vẫn giữ nguyên lựa chọn.
+      const [filterCode, setFilterCode] = useStickyState(
+            "dashboard.filterCode",
+            "",
+      );
       // Chọn ngành hàng để HIỆN. Rỗng = hiện tất cả.
-      const [visibleCategories, setVisibleCategories] = useState<string[]>([]);
+      const [visibleCategories, setVisibleCategories] = useStickyState<string[]>(
+            "dashboard.visibleCategories",
+            [],
+      );
       const [catMenuOpen, setCatMenuOpen] = useState(false);
       const catMenuRef = useRef<HTMLDivElement>(null);
       // Chọn loại sản phẩm để HIỆN. Rỗng = hiện tất cả.
-      const [visibleTypes, setVisibleTypes] = useState<string[]>([]);
+      const [visibleTypes, setVisibleTypes] = useStickyState<string[]>(
+            "dashboard.visibleTypes",
+            [],
+      );
       const [typeMenuOpen, setTypeMenuOpen] = useState(false);
       const typeMenuRef = useRef<HTMLDivElement>(null);
       const [codeMenuOpen, setCodeMenuOpen] = useState(false);

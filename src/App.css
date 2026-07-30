@@ -1355,6 +1355,20 @@ label {
       flex-wrap: wrap;
 }
 
+/* Ô chọn "Từ ngày – Đến ngày" trên thanh lọc báo cáo */
+.report-filters .filter-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #64748b;
+      white-space: nowrap;
+}
+
+.report-filters .filter-date input[type='date'] {
+      font-size: 12px;
+}
+
 .report-body {
       overflow-x: auto;
 }
