@@ -67,11 +67,32 @@
   background: var(--brand-soft);
 }
 
-.cat-multiselect-item input {
-  width: auto;
+/* Ô tích: phải CHẶN dáng "ô nhập của thanh lọc" tràn vào (dashboard.css đặt
+   .dashboard-filter-field input { width: 100% } và form.css cho cao 40px + viền
+   + padding) — không chặn thì ô tích phình thành một ô vuông to. dashboard.css
+   nạp SAU file này nên phải cụ thể hơn nó, vì vậy mới thêm [type='checkbox']. */
+.cat-multiselect-item input[type='checkbox'] {
+  flex: none;
+  width: 15px;
+  height: 15px;
   margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
   cursor: pointer;
   accent-color: var(--brand);
+}
+
+/* Mỗi dòng là thẻ <label> nên cũng dính kiểu nhãn của thanh lọc (in hoa, đậm,
+   chữ nhỏ, có margin). Trả về dáng chữ thường của một mục chọn. */
+.cat-multiselect .cat-multiselect-item {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  text-align: left;
+  color: var(--n-700);
 }
 
 .code-combobox-item {
