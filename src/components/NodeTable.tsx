@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Attachment, NodePatchPayload, ProjectNode } from '../types'
 import { DEFAULT_DEPTS, STATUS_OPTIONS } from '../constants'
 import { formatLocalDate } from '../utils'
@@ -620,99 +621,108 @@ export function NodeTable({
         </tbody>
       </table>
 
-      {imgPreview && (
-        <div className="modal-backdrop" onClick={() => setImgPreview(null)}>
-          <div
-            className="img-preview-card"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="img-preview-head">
-              <span className="img-preview-name" title={imgPreview.name}>
-                Bước {imgPreview.nodeId}
-                {imgPreview.nodeName !== imgPreview.nodeId
-                  ? `: ${imgPreview.nodeName}`
-                  : ''}{' '}
-                — {imgPreview.name}
-              </span>
-              <div className="img-preview-actions">
-                <a
-                  href={imgPreview.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn sm"
-                >
-                  Mở tab mới
-                </a>
-                <button
-                  type="button"
-                  className="btn sm"
-                  onClick={() => setImgPreview(null)}
-                >
-                  ✕
-                </button>
+      {/* 2 hộp thoại dưới đây PHẢI treo thẳng vào <body> (portal): bảng nằm trong
+          .stage-group vốn có `overflow: hidden` + `animation: fade-up` (dùng
+          transform), mà phần tử có transform/animation trở thành gốc toạ độ của
+          con `position: fixed` -> để tại chỗ thì nền mờ và thẻ modal bị nhốt +
+          cắt cụt trong khung giai đoạn thay vì phủ kín màn hình. */}
+      {imgPreview &&
+        createPortal(
+          <div className="modal-backdrop" onClick={() => setImgPreview(null)}>
+            <div
+              className="img-preview-card"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="img-preview-head">
+                <span className="img-preview-name" title={imgPreview.name}>
+                  Bước {imgPreview.nodeId}
+                  {imgPreview.nodeName !== imgPreview.nodeId
+                    ? `: ${imgPreview.nodeName}`
+                    : ''}{' '}
+                  — {imgPreview.name}
+                </span>
+                <div className="img-preview-actions">
+                  <a
+                    href={imgPreview.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn sm"
+                  >
+                    Mở tab mới
+                  </a>
+                  <button
+                    type="button"
+                    className="btn sm"
+                    onClick={() => setImgPreview(null)}
+                  >
+                    ✕
+                  </button>
+                </div>
               </div>
+              <img
+                className="img-preview-img"
+                src={imgPreview.url}
+                alt={imgPreview.name}
+              />
             </div>
-            <img
-              className="img-preview-img"
-              src={imgPreview.url}
-              alt={imgPreview.name}
-            />
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
 
-      {notesEdit && (
-        <div className="modal-backdrop" onClick={() => setNotesEdit(null)}>
-          <div
-            className="modal-card notes-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="notes-modal-title">
-              Ghi chú — bước {notesEdit.nodeId}
-              {(() => {
-                const node = allNodes.find(
-                  (n) => n.node_id === notesEdit.nodeId,
-                )
-                const nm = node?.node_name
-                return nm && nm !== notesEdit.nodeId ? `: ${nm}` : ''
-              })()}
-            </h3>
-            {projectInfo && (
-              <div className="notes-modal-sub">
-                {projectInfo.code} — {projectInfo.name}
-              </div>
-            )}
-            <textarea
-              className="notes-textarea"
-              autoFocus
-              value={notesEdit.value}
-              readOnly={!notesEdit.editable}
-              placeholder="Nhập ghi chú..."
-              onChange={(e) =>
-                setNotesEdit((s) => (s ? { ...s, value: e.target.value } : s))
-              }
-            />
-            <div className="modal-actions">
-              <button
-                type="button"
-                className="btn action-btn"
-                onClick={() => setNotesEdit(null)}
-              >
-                {notesEdit.editable ? 'Huỷ' : 'Đóng'}
-              </button>
-              {notesEdit.editable && (
+      {notesEdit &&
+        createPortal(
+          <div className="modal-backdrop" onClick={() => setNotesEdit(null)}>
+            <div
+              className="modal-card notes-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3 className="notes-modal-title">
+                Ghi chú — bước {notesEdit.nodeId}
+                {(() => {
+                  const node = allNodes.find(
+                    (n) => n.node_id === notesEdit.nodeId,
+                  )
+                  const nm = node?.node_name
+                  return nm && nm !== notesEdit.nodeId ? `: ${nm}` : ''
+                })()}
+              </h3>
+              {projectInfo && (
+                <div className="notes-modal-sub">
+                  {projectInfo.code} — {projectInfo.name}
+                </div>
+              )}
+              <textarea
+                className="notes-textarea"
+                autoFocus
+                value={notesEdit.value}
+                readOnly={!notesEdit.editable}
+                placeholder="Nhập ghi chú..."
+                onChange={(e) =>
+                  setNotesEdit((s) => (s ? { ...s, value: e.target.value } : s))
+                }
+              />
+              <div className="modal-actions">
                 <button
                   type="button"
-                  className="btn primary"
-                  onClick={() => void saveNotes()}
+                  className="btn action-btn"
+                  onClick={() => setNotesEdit(null)}
                 >
-                  Lưu
+                  {notesEdit.editable ? 'Huỷ' : 'Đóng'}
                 </button>
-              )}
+                {notesEdit.editable && (
+                  <button
+                    type="button"
+                    className="btn primary"
+                    onClick={() => void saveNotes()}
+                  >
+                    Lưu
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   )
 }
