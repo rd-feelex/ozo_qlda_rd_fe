@@ -7,6 +7,7 @@ import { workingDaysBetween } from '../datePlanner'
 import { afterStringToArray, createsCycle, getAfter, unsatisfiedDeps } from '../nodeDeps'
 import { picBadge, usePicMembers, picDeptOf, picMemberDepts, toPicArray } from '../picMembers'
 import { NODE_DESCRIPTIONS } from '../nodeDescriptions'
+import { twinDurationOf } from '../workflowGraph'
 import { api } from '../api'
 
 type Props = {
@@ -228,6 +229,9 @@ export function NodeTable({
             const attachments = Array.isArray(node.attachments) ? node.attachments : []
             const late = lateByNodeId[node.node_id] || 0
             const dates = datesByNodeId[node.node_id]
+            // Bước song song bị khoá số ngày (G2 ↔ G3): sửa bên này bên kia đi theo.
+            const twin = twinDurationOf(node.node_id)
+            const twinNote = twin ? ` — ${node.node_id} và ${twin} chạy song song nên luôn cùng số ngày: sửa ở đây thì ${twin} tự đổi theo.` : ''
 
             return (
               <tr
@@ -246,7 +250,7 @@ export function NodeTable({
                     <span
                       className="node-desc-info"
                       title={NODE_DESCRIPTIONS[node.node_id]}
-                      style={{ marginLeft: 4, color: '#94a3b8', cursor: 'help' }}
+                      style={{ marginLeft: 4, color: 'var(--text-3)', cursor: 'help' }}
                     >
                       ℹ️
                     </span>
@@ -340,6 +344,7 @@ export function NodeTable({
                       type="number"
                       min={0}
                       step={1}
+                      title={twinNote ? twinNote.replace(/^ — /, '') : undefined}
                       defaultValue={node.duration}
                       disabled={mgrDisabled}
                       onBlur={(e) => {
@@ -402,7 +407,7 @@ export function NodeTable({
                       key={`${node.node_id}-due-${dates?.due ? isoLocalDate(dates.due) : ''}`}
                       type="date"
                       className="ed-cell"
-                      title="Chọn ngày dự kiến — Số ngày tự tính theo ngày làm việc"
+                      title={`Chọn ngày dự kiến — Số ngày tự tính theo ngày làm việc${twinNote}`}
                       defaultValue={dates?.due ? isoLocalDate(dates.due) : ''}
                       disabled={mgrDisabled || node.status === 'Bỏ qua'}
                       onBlur={(e) => {

@@ -95,7 +95,13 @@ export function LoginPage() {
   return (
     <div className="login-wrap">
       <div className="login-card">
-        <h1 className="login-title">Đăng nhập Feelex QLDA</h1>
+        <div className="login-brand">
+          <span className="brand-mark" aria-hidden="true">
+            F
+          </span>
+          <span className="login-brand-name">Feelex · QLDA</span>
+        </div>
+        <h1 className="login-title">Đăng nhập</h1>
 
         {mode === 'lark' && (
           <>
@@ -129,7 +135,6 @@ export function LoginPage() {
                 setMode('email')
                 resetMessages()
               }}
-              style={{ color: "black" }}
             >
               Đăng nhập bằng email
             </button>
@@ -216,7 +221,6 @@ export function LoginPage() {
           className="btn ghost"
           disabled={busy}
           onClick={() => void handleGuest()}
-          style={{ color: "black" }}
         >
           👁 Chỉ xem — 🚚 Ngày hàng về
         </button>

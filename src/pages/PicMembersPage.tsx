@@ -156,7 +156,7 @@ export function PicMembersPage() {
                     />
                   </td>
                   <td>
-                    <span style={{ color: r.email ? '#475569' : '#d97706' }}>
+                    <span style={{ color: r.email ? 'var(--text-2)' : 'var(--accent)' }}>
                       {r.email || '(không có / đăng ký bằng SĐT)'}
                     </span>
                   </td>

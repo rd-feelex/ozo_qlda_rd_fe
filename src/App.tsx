@@ -8,9 +8,9 @@ import { MilestonePage } from './pages/MilestonePage'
 import { WorkflowMapPage } from './pages/WorkflowMapPage'
 import { PicMembersPage } from './pages/PicMembersPage'
 import { FeedbackPage } from './pages/FeedbackPage'
+import { StyleguidePage } from './pages/StyleguidePage'
 import { LoginPage } from './pages/LoginPage'
 import { AuthProvider, useAuth } from './auth'
-import './App.css'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
@@ -77,6 +77,16 @@ function App() {
             element={
               <BlockGuest>
                 <FeedbackPage />
+              </BlockGuest>
+            }
+          />
+          {/* Bảng tra cứu hệ thiết kế — không đưa vào thanh điều hướng, vào
+              thẳng bằng /styleguide khi cần sửa CSS. */}
+          <Route
+            path="/styleguide"
+            element={
+              <BlockGuest>
+                <StyleguidePage />
               </BlockGuest>
             }
           />

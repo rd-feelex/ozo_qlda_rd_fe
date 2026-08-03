@@ -42,6 +42,24 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
   { code: 'G3', stage: 'G', stageName: 'Sản xuất lô đầu', name: 'Sản xuất lô đầu và kiểm nghiệm', dept: 'PP', duration: 60, after: ['G1'] },
 ]
 
+// Các cặp bước KHOÁ SỐ NGÀY VỚI NHAU: chạy song song, luôn cùng số ngày.
+// Backend là nơi thực thi (services/projectService.js -> updateProjectNode);
+// ở đây chỉ để giao diện báo trước cho người sửa. ĐỒNG BỘ THỦ CÔNG với
+// backend/src/constants/workflowNodes.js.
+export const TWIN_DURATION_PAIRS: [string, string][] = [['G2', 'G3']]
+
+const TWIN_OF: Record<string, string> = Object.fromEntries(
+  TWIN_DURATION_PAIRS.flatMap(([a, b]) => [
+    [a, b],
+    [b, a],
+  ]),
+)
+
+// Bước bị khoá số ngày cùng bước nào? Không có -> null.
+export function twinDurationOf(code: string): string | null {
+  return TWIN_OF[code] || null
+}
+
 // Màu theo giai đoạn (viền + nền nhạt).
 export const STAGE_COLORS: Record<string, { border: string; bg: string; text: string }> = {
   A: { border: '#6366f1', bg: '#eef2ff', text: '#3730a3' },

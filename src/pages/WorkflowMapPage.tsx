@@ -105,7 +105,7 @@ export function WorkflowMapPage() {
               orient="auto"
               markerUnits="userSpaceOnUse"
             >
-              <path d="M 0 0 L 8 4 L 0 8 z" fill="#94a3b8" />
+              <path d="M 0 0 L 8 4 L 0 8 z" fill="var(--text-3)" />
             </marker>
             <marker
               id="wf-arrow-on"
@@ -116,7 +116,7 @@ export function WorkflowMapPage() {
               orient="auto"
               markerUnits="userSpaceOnUse"
             >
-              <path d="M 0 0 L 9 4.5 L 0 9 z" fill="#2e5266" />
+              <path d="M 0 0 L 9 4.5 L 0 9 z" fill="var(--brand-ink)" />
             </marker>
           </defs>
 
@@ -133,7 +133,7 @@ export function WorkflowMapPage() {
                   key={`${e.from}->${e.to}`}
                   d={edgePath(from, to, w, h)}
                   fill="none"
-                  stroke={on ? '#2e5266' : '#94a3b8'}
+                  stroke={on ? 'var(--brand-ink)' : 'var(--text-3)'}
                   strokeWidth={on ? 2.4 : 1.4}
                   opacity={dim ? 0.15 : 1}
                   markerEnd={on ? 'url(#wf-arrow-on)' : 'url(#wf-arrow)'}

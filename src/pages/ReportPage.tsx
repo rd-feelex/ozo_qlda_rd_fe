@@ -362,7 +362,7 @@ export function ReportPage() {
           <div className="label">Bước trễ hạn</div>
           <div
             className="value"
-            style={{ color: stats.lateSteps ? '#b91c1c' : '#1e293b' }}
+            style={{ color: stats.lateSteps ? 'var(--danger-text)' : 'var(--n-800)' }}
           >
             {stats.lateSteps}
           </div>

@@ -248,10 +248,10 @@ function GanttTable({
             <tr key={row.project.id}>
               <td className="mstone-col-project">
                 <div style={{ fontWeight: 800 }}>{row.project.code}</div>
-                <div style={{ fontWeight: 600, color: '#334155', marginTop: 2 }}>
+                <div style={{ fontWeight: 600, color: 'var(--n-700)', marginTop: 2 }}>
                   {row.project.name}
                 </div>
-                <div style={{ fontSize: 10, fontWeight: 600, color: '#64748b', marginTop: 2 }}>
+                <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--text-2)', marginTop: 2 }}>
                   {row.project.type} · {row.project.product_group || '—'}
                 </div>
               </td>
@@ -510,7 +510,7 @@ export function MilestonePage() {
           {stage}
         </span>
       ))}
-      <span style={{ marginLeft: 'auto', fontStyle: 'italic', color: '#94a3b8' }}>
+      <span style={{ marginLeft: 'auto', fontStyle: 'italic', color: 'var(--text-3)' }}>
         Chip mờ + gạch ngang = đã xong · Viền đỏ = trễ hạn · Cột vàng = tuần hiện tại
       </span>
     </div>
@@ -521,7 +521,7 @@ export function MilestonePage() {
       <span className="item">
         <span className="mstone-chip mstone-G">G3</span>G3 — Sản xuất lô đầu và kiểm nghiệm (hàng về)
       </span>
-      <span style={{ marginLeft: 'auto', fontStyle: 'italic', color: '#94a3b8' }}>
+      <span style={{ marginLeft: 'auto', fontStyle: 'italic', color: 'var(--text-3)' }}>
         Vị trí = tuần hàng về (thực tế nếu có, nếu chưa thì dự kiến)
       </span>
     </div>
@@ -562,7 +562,7 @@ export function MilestonePage() {
               {all.weeks.length} tuần)
             </span>
           )}
-          <span style={{ color: '#64748b' }}>
+          <span style={{ color: 'var(--text-2)' }}>
             Mỗi chip = 1 bước (mọi bước của dự án), vị trí = tuần hoàn thành (thực tế nếu có, nếu
             chưa thì dự kiến). Click chip → mở dự án.
           </span>
@@ -588,7 +588,7 @@ export function MilestonePage() {
               {g3.weeks.length} tuần)
             </span>
           )}
-          <span style={{ color: '#64748b' }}>
+          <span style={{ color: 'var(--text-2)' }}>
             Lịch theo tuần, chỉ hiển thị bước G3. Chip ghi ngày hàng về.
             {isGuest ? ' Di chuột lên chip để xem chi tiết.' : ' Click → mở dự án.'}
           </span>
