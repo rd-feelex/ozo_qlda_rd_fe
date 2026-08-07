@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
+import logoUrl from '../assets/feelex-logo.png'
 
 // 2 cách đăng nhập:
 //  - 'lark' (mặc định): nhắn bot "đăng nhập" để nhận OTP, nhập mã (web tự biết PIC).
@@ -96,10 +97,8 @@ export function LoginPage() {
     <div className="login-wrap">
       <div className="login-card">
         <div className="login-brand">
-          <span className="brand-mark" aria-hidden="true">
-            F
-          </span>
-          <span className="login-brand-name">Feelex · QLDA</span>
+          <img className="login-logo" src={logoUrl} alt="Feelex" />
+          <span className="login-brand-name">Quản lý dự án</span>
         </div>
         <h1 className="login-title">Đăng nhập</h1>
 

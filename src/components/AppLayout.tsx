@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
+import logoUrl from "../assets/feelex-logo.png";
 import {
       readThemeChoice,
       resolveTheme,
@@ -112,12 +113,14 @@ export function AppLayout() {
                   <header className="appbar">
                         <div className="appbar-inner">
                               <Link to={isGuest ? "/milestone" : "/"} className="brand">
-                                    <span className="brand-mark" aria-hidden="true">
-                                          F
-                                    </span>
+                                    <img
+                                          className="brand-logo"
+                                          src={logoUrl}
+                                          alt="Feelex"
+                                    />
                                     <span className="brand-text">
                                           <span className="brand-title">
-                                                Feelex · Quản lý dự án ra mắt sản phẩm
+                                                Quản lý dự án ra mắt sản phẩm
                                           </span>
                                           <span className="brand-sub">
                                                 26 bước · 7 nhánh A–G · ngày dự

@@ -34,11 +34,14 @@
   margin-bottom: var(--sp-5);
 }
 
-.login-brand .brand-mark {
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-  font-size: var(--fs-lg);
+/* Wordmark có sẵn nền trắng: bo góc để ở CHẾ ĐỘ TỐI đọc như một chip trắng gọn
+   gàng (không thành hộp trắng góc vuông); chế độ sáng thì hoà vào thẻ. */
+.login-logo {
+  display: block;
+  height: 40px;
+  width: auto;
+  flex: none;
+  border-radius: 9px;
 }
 
 .login-brand-name {
