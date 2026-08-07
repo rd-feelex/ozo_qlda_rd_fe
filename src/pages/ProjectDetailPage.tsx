@@ -2,9 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import {
+      DEFAULT_PROJECT_STATUS,
       PRODUCT_CATEGORIES,
       PRODUCT_GROUPS,
       PRODUCT_TYPES,
+      PROJECT_STATUS_CLASS,
+      PROJECT_STATUS_OPTIONS,
       STAGE_ORDER,
       STATUS_OPTIONS,
 } from "../constants";
@@ -45,6 +48,7 @@ export function ProjectDetailPage() {
             product_group: "",
             owner: "",
             start_date: "",
+            status: DEFAULT_PROJECT_STATUS,
       });
 
       useEffect(() => {
@@ -86,6 +90,9 @@ export function ProjectDetailPage() {
                   product_group: detail.project.product_group || "",
                   owner: detail.project.owner || "",
                   start_date: detail.project.start_date || "",
+                  status:
+                        (detail.project.status as string) ||
+                        DEFAULT_PROJECT_STATUS,
             });
       }, [detail]);
 
@@ -214,15 +221,24 @@ export function ProjectDetailPage() {
 
       async function handleSaveProjectInfo() {
             if (!detail) return;
-            await api.patchProject(detail.project.id, {
-                  code: projectForm.code.trim(),
-                  name: projectForm.name.trim(),
-                  type: projectForm.type.trim(),
-                  category: projectForm.category.trim() || null,
-                  product_group: projectForm.product_group.trim() || null,
-                  owner: projectForm.owner.trim() || null,
-                  start_date: projectForm.start_date,
-            });
+            try {
+                  await api.patchProject(detail.project.id, {
+                        code: projectForm.code.trim(),
+                        name: projectForm.name.trim(),
+                        type: projectForm.type.trim(),
+                        category: projectForm.category.trim() || null,
+                        product_group: projectForm.product_group.trim() || null,
+                        owner: projectForm.owner.trim() || null,
+                        start_date: projectForm.start_date,
+                        status: projectForm.status || DEFAULT_PROJECT_STATUS,
+                  });
+            } catch (e) {
+                  // Giữ modal mở để sửa lại (VD: trạng thái không hợp lệ / thiếu cột DB).
+                  showToast(
+                        (e as Error).message || "Lưu thông tin dự án thất bại",
+                  );
+                  return;
+            }
             const refreshed = await api.getProjectDetail(projectId);
             setDetail(refreshed);
             setShowEditProject(false);
@@ -279,6 +295,21 @@ export function ProjectDetailPage() {
                         <div className="project-info-meta">
                               <span>
                                     <b>Mã:</b> {detail.project.code}
+                              </span>
+                              <span>
+                                    <b>Trạng thái:</b>{" "}
+                                    <span
+                                          className={`status-pill ${
+                                                PROJECT_STATUS_CLASS[
+                                                      (detail.project
+                                                            .status as string) ||
+                                                            DEFAULT_PROJECT_STATUS
+                                                ] || "pstatus-active"
+                                          }`}
+                                    >
+                                          {(detail.project.status as string) ||
+                                                DEFAULT_PROJECT_STATUS}
+                                    </span>
                               </span>
                               <span>
                                     <b>Loại:</b> {detail.project.type || "-"}
@@ -676,6 +707,36 @@ export function ProjectDetailPage() {
                                                                   {v}
                                                             </option>
                                                       ))}
+                                                </select>
+                                          </div>
+                                          <div className="edit-row-full">
+                                                <label>Trạng thái dự án</label>
+                                                <select
+                                                      value={
+                                                            projectForm.status ||
+                                                            DEFAULT_PROJECT_STATUS
+                                                      }
+                                                      onChange={(e) =>
+                                                            setProjectForm(
+                                                                  (s) => ({
+                                                                        ...s,
+                                                                        status: e
+                                                                              .target
+                                                                              .value,
+                                                                  }),
+                                                            )
+                                                      }
+                                                >
+                                                      {PROJECT_STATUS_OPTIONS.map(
+                                                            (v) => (
+                                                                  <option
+                                                                        key={v}
+                                                                        value={v}
+                                                                  >
+                                                                        {v}
+                                                                  </option>
+                                                            ),
+                                                      )}
                                                 </select>
                                           </div>
                                           <div className="edit-owner-field">

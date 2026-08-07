@@ -95,6 +95,15 @@
   color: var(--n-700);
 }
 
+/* Số dự án của mỗi trạng thái, đẩy sát mép phải của dòng chọn. */
+.cat-multiselect-count {
+  margin-left: auto;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
 .code-combobox-item {
   display: flex;
   flex-direction: column;

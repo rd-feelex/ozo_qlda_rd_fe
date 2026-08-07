@@ -7,6 +7,9 @@ export type ProjectSummary = {
   product_group: string | null
   owner: string | null
   start_date: string
+  // Trạng thái dự án: 'Đang hoạt động' | 'Pending' | 'Hoàn tất'.
+  // Optional vì DB cũ (chưa chạy sql/project-status.sql) không trả cột này.
+  status?: string | null
 }
 
 export type Attachment = {

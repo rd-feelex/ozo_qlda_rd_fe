@@ -21,7 +21,9 @@
   padding: var(--sp-4);
   margin-bottom: var(--sp-4);
   display: grid;
-  grid-template-columns: minmax(200px, 280px) minmax(160px, 220px) minmax(190px, 240px) max-content;
+  grid-template-columns:
+    minmax(200px, 280px) minmax(160px, 220px) minmax(170px, 220px)
+    minmax(190px, 240px) max-content;
   justify-content: start;
   gap: var(--sp-3) var(--sp-4);
   align-items: end;
@@ -103,11 +105,21 @@
 }
 
 .pid {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--brand-ink);
   font-weight: 700;
   letter-spacing: 0.04em;
+  /* Nhãn tiến độ (.badge) nằm tuyệt đối ở góc phải — chừa chỗ để không đè lên. */
+  padding-right: 96px;
+}
+
+.pid .status-pill {
+  font-family: var(--font);
+  letter-spacing: 0.02em;
 }
 
 .pname {

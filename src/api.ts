@@ -169,6 +169,7 @@ export const api = {
       product_group: string | null
       owner: string | null
       start_date: string
+      status: string
     }>,
   ) =>
     request<ProjectSummary>(`/api/projects/${projectId}`, {

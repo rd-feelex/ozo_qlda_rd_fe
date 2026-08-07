@@ -8,9 +8,11 @@ import { exportStyledXlsx } from "../excelStyle";
 import { picText } from "../picMembers";
 import { useStickyState } from "../stickyState";
 import {
+      DEFAULT_PROJECT_STATUS,
       PRODUCT_CATEGORIES,
       PRODUCT_GROUPS,
       PRODUCT_TYPES,
+      PROJECT_STATUS_OPTIONS,
 } from "../constants";
 
 export function DashboardPage() {
@@ -39,6 +41,13 @@ export function DashboardPage() {
       );
       const [typeMenuOpen, setTypeMenuOpen] = useState(false);
       const typeMenuRef = useRef<HTMLDivElement>(null);
+      // Chọn trạng thái dự án để HIỆN. Rỗng = hiện tất cả.
+      const [visibleStatuses, setVisibleStatuses] = useStickyState<string[]>(
+            "dashboard.visibleStatuses",
+            [],
+      );
+      const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+      const statusMenuRef = useRef<HTMLDivElement>(null);
       const [codeMenuOpen, setCodeMenuOpen] = useState(false);
       const codeMenuRef = useRef<HTMLDivElement>(null);
       const [form, setForm] = useState({
@@ -99,6 +108,20 @@ export function DashboardPage() {
             document.addEventListener("mousedown", onDown);
             return () => document.removeEventListener("mousedown", onDown);
       }, [typeMenuOpen]);
+
+      useEffect(() => {
+            if (!statusMenuOpen) return;
+            function onDown(e: MouseEvent) {
+                  if (
+                        statusMenuRef.current &&
+                        !statusMenuRef.current.contains(e.target as Node)
+                  ) {
+                        setStatusMenuOpen(false);
+                  }
+            }
+            document.addEventListener("mousedown", onDown);
+            return () => document.removeEventListener("mousedown", onDown);
+      }, [statusMenuOpen]);
 
       useEffect(() => {
             if (!codeMenuOpen) return;
@@ -236,6 +259,26 @@ export function DashboardPage() {
             return Array.from(unique).sort((a, b) => a.localeCompare(b, "vi"));
       }, [projects]);
 
+      // Trạng thái dự án: 3 lựa chọn chuẩn + giá trị lạ còn sót trong DB (nếu có).
+      const statusOptions = useMemo(() => {
+            const unique = new Set<string>(PROJECT_STATUS_OPTIONS);
+            for (const project of projects) {
+                  const status = (project.status || "").trim();
+                  if (status) unique.add(status);
+            }
+            return Array.from(unique);
+      }, [projects]);
+
+      const statusCounts = useMemo(() => {
+            const out = new Map<string, number>();
+            for (const project of projects) {
+                  const status =
+                        (project.status || "").trim() || DEFAULT_PROJECT_STATUS;
+                  out.set(status, (out.get(status) || 0) + 1);
+            }
+            return out;
+      }, [projects]);
+
       // Dropdown lọc mã dự án: liệt kê tất cả dự án, sắp xếp tăng dần theo mã.
       const projectsSortedByCode = useMemo(
             () =>
@@ -277,12 +320,25 @@ export function DashboardPage() {
                         const byType =
                               visibleTypes.length === 0 ||
                               visibleTypes.includes(type);
-                        return byCode && byIndustry && byType;
+                        // Dự án chưa có trạng thái (DB cũ) coi như "Đang hoạt động".
+                        const status =
+                              (project.status || "").trim() ||
+                              DEFAULT_PROJECT_STATUS;
+                        const byStatus =
+                              visibleStatuses.length === 0 ||
+                              visibleStatuses.includes(status);
+                        return byCode && byIndustry && byType && byStatus;
                   })
                   .sort((a, b) =>
                         a.code.localeCompare(b.code, "vi", { numeric: true }),
                   );
-      }, [projects, filterCode, visibleCategories, visibleTypes]);
+      }, [
+            projects,
+            filterCode,
+            visibleCategories,
+            visibleTypes,
+            visibleStatuses,
+      ]);
 
       const statsByProjectId = useMemo(() => {
             const out = new Map<
@@ -513,6 +569,77 @@ export function DashboardPage() {
                               </div>
                         </div>
                         <div className="dashboard-filter-field">
+                              <label>Lọc trạng thái</label>
+                              <div
+                                    className="cat-multiselect"
+                                    ref={statusMenuRef}
+                              >
+                                    <button
+                                          type="button"
+                                          className="cat-multiselect-btn"
+                                          onClick={() =>
+                                                setStatusMenuOpen((v) => !v)
+                                          }
+                                    >
+                                          <span>
+                                                {visibleStatuses.length === 0
+                                                      ? "Tất cả trạng thái"
+                                                      : visibleStatuses.length ===
+                                                          1
+                                                        ? visibleStatuses[0]
+                                                        : `Đang hiện ${visibleStatuses.length} trạng thái`}
+                                          </span>
+                                          <span className="cat-caret">▾</span>
+                                    </button>
+                                    {statusMenuOpen && (
+                                          <div className="cat-multiselect-menu">
+                                                {statusOptions.map((status) => {
+                                                      const checked =
+                                                            visibleStatuses.includes(
+                                                                  status,
+                                                            );
+                                                      return (
+                                                            <label
+                                                                  key={status}
+                                                                  className="cat-multiselect-item"
+                                                            >
+                                                                  <input
+                                                                        type="checkbox"
+                                                                        checked={
+                                                                              checked
+                                                                        }
+                                                                        onChange={() =>
+                                                                              setVisibleStatuses(
+                                                                                    (
+                                                                                          prev,
+                                                                                    ) =>
+                                                                                          checked
+                                                                                                ? prev.filter(
+                                                                                                        (s) =>
+                                                                                                              s !==
+                                                                                                              status,
+                                                                                                  )
+                                                                                                : [
+                                                                                                        ...prev,
+                                                                                                        status,
+                                                                                                  ],
+                                                                              )
+                                                                        }
+                                                                  />
+                                                                  {status}
+                                                                  <span className="cat-multiselect-count">
+                                                                        {statusCounts.get(
+                                                                              status,
+                                                                        ) || 0}
+                                                                  </span>
+                                                            </label>
+                                                      );
+                                                })}
+                                          </div>
+                                    )}
+                              </div>
+                        </div>
+                        <div className="dashboard-filter-field">
                               <label>Lọc ngành hàng</label>
                               <div
                                     className="cat-multiselect"
@@ -585,6 +712,7 @@ export function DashboardPage() {
                                     setFilterCode("");
                                     setVisibleCategories([]);
                                     setVisibleTypes([]);
+                                    setVisibleStatuses([]);
                               }}
                         >
                               Xóa bộ lọc

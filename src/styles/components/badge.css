@@ -47,6 +47,23 @@
   font-style: italic;
 }
 
+/* ---------- Trạng thái CẢ DỰ ÁN (khác trạng thái từng bước ở trên) ----------
+   Cố ý dùng tông khác .badge-* để không lẫn với nhãn tiến độ trên thẻ dự án. */
+.pstatus-active {
+  background: var(--info-bg);
+  color: var(--info-text);
+}
+
+.pstatus-pending {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.pstatus-done {
+  background: var(--violet-bg);
+  color: var(--violet-text);
+}
+
 /* ---------- Nhãn trên thẻ dự án ---------- */
 .badge-late {
   background: var(--danger-bg);

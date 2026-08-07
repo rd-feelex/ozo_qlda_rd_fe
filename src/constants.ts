@@ -2,6 +2,19 @@ export const STAGE_ORDER = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
 
 export const STATUS_OPTIONS = ['Chưa làm', 'Đang làm', 'Đã xong', 'Tạm dừng', 'Bỏ qua']
 
+// Trạng thái của cả DỰ ÁN (khác STATUS_OPTIONS ở trên là trạng thái từng bước).
+// Chỉ admin sửa được ở modal "Sửa thông tin dự án"; Tổng quan lọc theo giá trị này.
+export const PROJECT_STATUS_OPTIONS = ['Đang hoạt động', 'Pending', 'Hoàn tất']
+
+export const DEFAULT_PROJECT_STATUS = 'Đang hoạt động'
+
+// Class CSS cho viên thuốc trạng thái dự án (xem styles/components/badge.css).
+export const PROJECT_STATUS_CLASS: Record<string, string> = {
+  'Đang hoạt động': 'pstatus-active',
+  Pending: 'pstatus-pending',
+  'Hoàn tất': 'pstatus-done',
+}
+
 // Loại sản phẩm
 export const PRODUCT_TYPES = ['TBYT', 'Mỹ phẩm', 'TPBVSK', 'Thực phẩm thường', 'TPBS', 'Khác']
 

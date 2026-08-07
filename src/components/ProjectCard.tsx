@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { ProjectSummary } from '../types'
 import { formatDate } from '../utils'
+import { DEFAULT_PROJECT_STATUS, PROJECT_STATUS_CLASS } from '../constants'
 
 type Props = {
   project: ProjectSummary
@@ -22,10 +23,18 @@ export function ProjectCard({ project, stats }: Props) {
         ? { text: `${stats.late} trễ`, cls: 'badge badge-late' }
         : { text: 'Đúng tiến độ', cls: 'badge badge-ok' }
 
+  // Dự án chưa có trạng thái (DB cũ) hiển thị như "Đang hoạt động".
+  const projectStatus = (project.status || '').trim() || DEFAULT_PROJECT_STATUS
+
   return (
     <Link to={`/projects/${project.id}`} className="project-card">
       {badge && <span className={badge.cls}>{badge.text}</span>}
-      <div className="pid">{project.code}</div>
+      <div className="pid">
+        {project.code}
+        <span className={`status-pill ${PROJECT_STATUS_CLASS[projectStatus] || 'pstatus-active'}`}>
+          {projectStatus}
+        </span>
+      </div>
       <div className="pname">{project.name}</div>
       <div className="pmeta">
         <span>Loại: {project.type || '-'}</span>
