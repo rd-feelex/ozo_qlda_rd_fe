@@ -4,6 +4,7 @@ import { api } from '../api'
 import { useAuth } from '../auth'
 import { computeAllDates, lateDays, parseLocalDate } from '../datePlanner'
 import { picText } from '../picMembers'
+import { DEFAULT_PROJECT_STATUS, PROJECT_STATUS_OPTIONS } from '../constants'
 import type { ProjectDetail, ProjectNode } from '../types'
 
 const VN_MONTHS = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12']
@@ -307,6 +308,8 @@ export function MilestonePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [filterDept, setFilterDept] = useState('')
+  // Lọc theo TRẠNG THÁI DỰ ÁN ('' = tất cả). Xem projects.status ở backend.
+  const [filterStatus, setFilterStatus] = useState('')
   const [showExport, setShowExport] = useState(false)
   // Chọn khoảng tuần theo chỉ số trong mảng all.weeks (W## như trong bảng).
   const [exportFromWk, setExportFromWk] = useState('')
@@ -336,17 +339,32 @@ export function MilestonePage() {
   const deptMatch = (n: ProjectNode) =>
     !filterDept || (n.dept || '').trim() === filterDept
 
+  // Lọc theo trạng thái dự án (cấp DỰ ÁN). Dự án chưa có status (DB cũ) coi như
+  // "Đang hoạt động". Áp cho cả bảng Milestone lẫn bảng Ngày hàng về.
+  const visibleData = useMemo(() => {
+    if (!data) return null
+    if (!filterStatus) return data
+    return data.filter(
+      (p) =>
+        (((p.project.status as string) || '').trim() || DEFAULT_PROJECT_STATUS) ===
+        filterStatus,
+    )
+  }, [data, filterStatus])
+
   // Bảng Milestone đầy đủ không dựng cho khách chỉ xem (khỏi tính thừa).
   const all = useMemo(
-    () => (data && !isGuest ? buildGantt(data, (n) => deptMatch(n), !!filterDept) : null),
-    [data, filterDept, isGuest],
+    () =>
+      visibleData && !isGuest
+        ? buildGantt(visibleData, (n) => deptMatch(n), !!filterDept)
+        : null,
+    [visibleData, filterDept, isGuest],
   )
   const g3 = useMemo(
     () =>
-      data
-        ? buildGantt(data, (n) => n.node_id === 'G3' && deptMatch(n), !!filterDept)
+      visibleData
+        ? buildGantt(visibleData, (n) => n.node_id === 'G3' && deptMatch(n), !!filterDept)
         : null,
-    [data, filterDept],
+    [visibleData, filterDept],
   )
 
   if (loading) return <div className="empty-state">Đang tải milestone...</div>
@@ -537,6 +555,14 @@ export function MilestonePage() {
             <button type="button" className="btn sm" onClick={openExport}>
               ⬇ Xuất Excel
             </button>
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+              <option value="">Tất cả trạng thái</option>
+              {PROJECT_STATUS_OPTIONS.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
             <select value={filterDept} onChange={(e) => setFilterDept(e.target.value)}>
               <option value="">Tất cả phòng</option>
               {deptOptions.map((d) => (
@@ -545,8 +571,15 @@ export function MilestonePage() {
                 </option>
               ))}
             </select>
-            {filterDept && (
-              <button type="button" className="btn sm" onClick={() => setFilterDept('')}>
+            {(filterDept || filterStatus) && (
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => {
+                  setFilterDept('')
+                  setFilterStatus('')
+                }}
+              >
                 Xoá lọc
               </button>
             )}
