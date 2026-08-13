@@ -42,9 +42,10 @@ export function DashboardPage() {
       const [typeMenuOpen, setTypeMenuOpen] = useState(false);
       const typeMenuRef = useRef<HTMLDivElement>(null);
       // Chọn trạng thái dự án để HIỆN. Rỗng = hiện tất cả.
+      // Mặc định khi mới vào: chỉ hiện dự án "Đang hoạt động".
       const [visibleStatuses, setVisibleStatuses] = useStickyState<string[]>(
             "dashboard.visibleStatuses",
-            [],
+            [DEFAULT_PROJECT_STATUS],
       );
       const [statusMenuOpen, setStatusMenuOpen] = useState(false);
       const statusMenuRef = useRef<HTMLDivElement>(null);

@@ -309,7 +309,8 @@ export function MilestonePage() {
   const [error, setError] = useState<string | null>(null)
   const [filterDept, setFilterDept] = useState('')
   // Lọc theo TRẠNG THÁI DỰ ÁN ('' = tất cả). Xem projects.status ở backend.
-  const [filterStatus, setFilterStatus] = useState('')
+  // Mặc định khi mới vào: chỉ hiện dự án "Đang hoạt động".
+  const [filterStatus, setFilterStatus] = useState(DEFAULT_PROJECT_STATUS)
   const [showExport, setShowExport] = useState(false)
   // Chọn khoảng tuần theo chỉ số trong mảng all.weeks (W## như trong bảng).
   const [exportFromWk, setExportFromWk] = useState('')
