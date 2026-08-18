@@ -24,7 +24,7 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
   { code: 'B8', stage: 'B', stageName: 'Nghiên cứu bào chế', name: 'Xây dựng hồ sơ sản phẩm dự kiến', dept: 'RD', duration: 3, after: ['B5'] },
   { code: 'C1', stage: 'C', stageName: 'Bao bì', name: 'Ý tưởng bao bì', dept: 'TK', duration: 14, after: ['A1'] },
   { code: 'C2', stage: 'C', stageName: 'Bao bì', name: 'Mẫu bao bì', dept: 'PP', duration: 14, after: ['C1'] },
-  { code: 'C3', stage: 'C', stageName: 'Bao bì', name: 'Ý tưởng thiết kế', dept: 'TK', duration: 7, after: ['B5', 'C2'] },
+  { code: 'C3', stage: 'C', stageName: 'Bao bì', name: 'Ý tưởng thiết kế', dept: 'TK', duration: 1, after: ['B5', 'C2'] },
   { code: 'C4', stage: 'C', stageName: 'Bao bì', name: 'Thiết kế bao bì', dept: 'TK', duration: 7, after: ['E1', 'C3'] },
   { code: 'C5', stage: 'C', stageName: 'Bao bì', name: 'Thiết kế duyệt in', dept: 'TK', duration: 3, after: ['E2'] },
   { code: 'D1', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Đánh giá khả thi công bố', dept: '', duration: 5, after: ['B8'] },
