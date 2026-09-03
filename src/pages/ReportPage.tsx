@@ -6,7 +6,7 @@ import type { ProjectDetail, ProjectNode } from '../types'
 import { formatLocalDate, getStatusClass } from '../utils'
 import { usePicMembers, picMemberDepts, picText, toPicArray } from '../picMembers'
 import { exportStyledXlsx } from '../excelStyle'
-import { STATUS_OPTIONS } from '../constants'
+import { STATUS_OPTIONS, DEFAULT_PROJECT_STATUS } from '../constants'
 import { useStickyState } from '../stickyState'
 
 type ReportPeriod = 'today' | 'week' | 'month' | 'all' | 'custom'
@@ -153,6 +153,17 @@ export function ReportPage() {
       .finally(() => setLoading(false))
   }, [])
 
+  // Trang Báo cáo BỎ QUA dự án trạng thái 'Pending' ở mọi chỗ (thẻ tổng, bảng,
+  // xuất Excel). Dự án chưa có status (DB cũ) coi như 'Đang hoạt động' -> vẫn hiện.
+  const activeData = useMemo(() => {
+    if (!data) return null
+    return data.filter(
+      (p) =>
+        (((p.project.status as string) || '').trim() || DEFAULT_PROJECT_STATUS) !==
+        'Pending',
+    )
+  }, [data])
+
   const options = useMemo(() => {
     if (!data) return { depts: [] as string[], pics: [] as string[] }
     const deptSet = new Set<string>()
@@ -178,10 +189,10 @@ export function ReportPage() {
   }, [data, picMembers])
 
   const stats = useMemo(() => {
-    if (!data) return { total: 0, running: 0, done: 0, lateSteps: 0 }
+    if (!activeData) return { total: 0, running: 0, done: 0, lateSteps: 0 }
     let doneProjects = 0
     let lateSteps = 0
-    for (const p of data) {
+    for (const p of activeData) {
       const dates = computeAllDates(p)
       let done = 0
       let total = 0
@@ -194,12 +205,12 @@ export function ReportPage() {
       if (total > 0 && done === total) doneProjects += 1
     }
     return {
-      total: data.length,
-      running: data.length - doneProjects,
+      total: activeData.length,
+      running: activeData.length - doneProjects,
       done: doneProjects,
       lateSteps,
     }
-  }, [data])
+  }, [activeData])
 
   const reportRange = useMemo(
     () => getReportRange(reportPeriod, customFrom, customTo),
@@ -209,9 +220,9 @@ export function ReportPage() {
   const hasRespFilter = !!(filterDept || filterPic || filterStatus)
 
   const reportItems = useMemo((): ReportItem[] => {
-    if (!data) return []
+    if (!activeData) return []
     const items: ReportItem[] = []
-    for (const p of data) {
+    for (const p of activeData) {
       const dates = computeAllDates(p)
       for (const n of p.nodes) {
         // Báo cáo deadline tổng: lấy MỌI trạng thái, chỉ trừ 'Bỏ qua'
@@ -237,7 +248,7 @@ export function ReportPage() {
     }
     items.sort((a, b) => a.due.getTime() - b.due.getTime())
     return items
-  }, [data, reportRange, filterDept, filterPic, filterStatus])
+  }, [activeData, reportRange, filterDept, filterPic, filterStatus])
 
   const openProject = (projectId: number) => {
     navigate(`/projects/${projectId}`)
@@ -259,7 +270,7 @@ export function ReportPage() {
   // Xuất .xlsx các bước có NGÀY DỰ KIẾN (cố định) nằm trong phạm vi chọn.
   // xlsx nạp động -> không nặng trang khi chưa xuất.
   const exportExcel = async () => {
-    if (!data) return
+    if (!activeData) return
     const from = parseDate(exportFrom)
     const to = parseDate(exportTo)
     if (!from || !to) {
@@ -272,7 +283,7 @@ export function ReportPage() {
     }
 
     const collected: { due: Date; row: Record<string, string> }[] = []
-    for (const p of data) {
+    for (const p of activeData) {
       const dates = computeAllDates(p)
       for (const n of p.nodes) {
         if (n.status === 'Bỏ qua' && filterStatus !== 'Bỏ qua') continue
