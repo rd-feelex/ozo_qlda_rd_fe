@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
@@ -205,6 +205,21 @@ function GanttTable({
   const curWk = getISOWeek(today)
   const curYr = getISOWeekYear(today)
 
+  // Khi mới vào: cuộn ngang để cột "tuần này" (tô vàng) nằm ngay sau cột dự án
+  // (cột dự án bị ghim trái). Sau đó người dùng tự kéo để xem các tuần khác.
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const currentThRef = useRef<HTMLTableCellElement>(null)
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current
+    const th = currentThRef.current
+    if (!wrap || !th) return
+    const projCol = wrap.querySelector<HTMLElement>('.mstone-col-project')
+    const frozen = projCol ? projCol.offsetWidth : 0
+    const wrapRect = wrap.getBoundingClientRect()
+    const thRect = th.getBoundingClientRect()
+    wrap.scrollLeft += thRect.left - wrapRect.left - frozen
+  }, [gantt])
+
   if (!gantt.minDate) {
     return (
       <div className="mstone-wrap">
@@ -216,7 +231,7 @@ function GanttTable({
   }
 
   return (
-    <div className={`mstone-wrap mstone-equal ${showName ? 'mstone-wide' : ''}`}>
+    <div ref={wrapRef} className={`mstone-wrap mstone-equal ${showName ? 'mstone-wide' : ''}`}>
       <table className="mstone-table">
         <thead>
           <tr>
@@ -235,6 +250,7 @@ function GanttTable({
               return (
                 <th
                   key={`${w.year}-${w.week}-${w.start.getTime()}`}
+                  ref={isCurrent ? currentThRef : undefined}
                   className={`mstone-week-col ${isCurrent ? 'is-current' : ''}`}
                 >
                   <span className="mstone-week-num">W{w.week}</span>

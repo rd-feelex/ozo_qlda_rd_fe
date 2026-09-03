@@ -296,6 +296,7 @@ export function ReportPage() {
         const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate())
         if (dueDay < from || dueDay > to) continue
         const actual = n.actual_date ? parseDate(n.actual_date) : null
+        const late = lateDays(p, n.node_id, dates)
         collected.push({
           due,
           row: {
@@ -308,6 +309,7 @@ export function ReportPage() {
             'Trạng thái': n.status,
             'Ngày dự kiến': formatLocalDate(due),
             'Ngày thực tế': actual ? formatLocalDate(actual) : n.status,
+            Trễ: late > 0 ? `${late} ngày` : '',
           },
         })
       }
@@ -329,6 +331,7 @@ export function ReportPage() {
       'Trạng thái',
       'Ngày dự kiến',
       'Ngày thực tế',
+      'Trễ',
     ]
     const rows = collected.map((c) => header.map((h) => c.row[h] ?? ''))
     await exportStyledXlsx({
@@ -336,7 +339,7 @@ export function ReportPage() {
       sheet: 'Deadline',
       header,
       rows,
-      colWidths: [8, 28, 6, 28, 8, 18, 12, 13, 13],
+      colWidths: [8, 28, 6, 28, 8, 18, 12, 13, 13, 10],
     })
     setShowExport(false)
   }
