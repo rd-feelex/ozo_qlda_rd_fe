@@ -205,13 +205,26 @@ function GanttTable({
   const curWk = getISOWeek(today)
   const curYr = getISOWeekYear(today)
 
-  // Khi mới vào: cuộn ngang để cột "tuần này" (tô vàng) nằm ngay sau cột dự án
-  // (cột dự án bị ghim trái). Sau đó người dùng tự kéo để xem các tuần khác.
+  // Khi mới vào: cuộn ngang tới TUẦN SỚM NHẤT còn task chưa xong (để bắt tay vào
+  // việc đang dang dở). Viền vàng "tuần hiện tại" vẫn giữ. Nếu mọi task đã xong
+  // -> lùi về tuần hiện tại. Sau đó người dùng tự kéo để xem các tuần khác.
   const wrapRef = useRef<HTMLDivElement>(null)
-  const currentThRef = useRef<HTMLTableCellElement>(null)
+  const targetThRef = useRef<HTMLTableCellElement>(null)
+  const scrollToIdx = useMemo(() => {
+    // 'Bỏ qua' đã bị loại khỏi row.steps -> status !== 'Đã xong' = chưa xong.
+    const pending = new Set<string>()
+    for (const row of gantt.rows)
+      for (const s of row.steps)
+        if (s.status !== 'Đã xong') pending.add(`${s.year}-${s.week}`)
+    const firstPending = gantt.weeks.findIndex((w) =>
+      pending.has(`${w.year}-${w.week}`),
+    )
+    if (firstPending >= 0) return firstPending
+    return gantt.weeks.findIndex((w) => w.year === curYr && w.week === curWk)
+  }, [gantt, curYr, curWk])
   useLayoutEffect(() => {
     const wrap = wrapRef.current
-    const th = currentThRef.current
+    const th = targetThRef.current
     if (!wrap || !th) return
     const projCol = wrap.querySelector<HTMLElement>('.mstone-col-project')
     const frozen = projCol ? projCol.offsetWidth : 0
@@ -245,12 +258,12 @@ function GanttTable({
             ))}
           </tr>
           <tr>
-            {gantt.weeks.map((w) => {
+            {gantt.weeks.map((w, i) => {
               const isCurrent = w.year === curYr && w.week === curWk
               return (
                 <th
                   key={`${w.year}-${w.week}-${w.start.getTime()}`}
-                  ref={isCurrent ? currentThRef : undefined}
+                  ref={i === scrollToIdx ? targetThRef : undefined}
                   className={`mstone-week-col ${isCurrent ? 'is-current' : ''}`}
                 >
                   <span className="mstone-week-num">W{w.week}</span>
