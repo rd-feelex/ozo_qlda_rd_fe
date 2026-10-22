@@ -219,6 +219,31 @@ export function ReportPage() {
 
   const hasRespFilter = !!(filterDept || filterPic || filterStatus)
 
+  // Khi lọc theo 1 PIC là TRƯỞNG PHÒNG: nhiều bước gán nhãn "Trưởng phòng <phòng>"
+  // (PIC mặc định theo quyền phòng) thay vì tên người cụ thể. Vậy phải khớp cả
+  // TÊN NGƯỜI lẫn NHÃN trưởng phòng của phòng họ quản lý — nếu không, lọc theo
+  // trưởng phòng sẽ ra 0 bước dù phòng đó có việc.
+  const picFilterTokens = useMemo(() => {
+    if (!filterPic) return null
+    const tokens = new Set<string>([filterPic])
+    const m = picMembers.find((x) => x.pic_name === filterPic)
+    const leadDepts =
+      m?.lead_depts && m.lead_depts.length
+        ? m.lead_depts
+        : m?.is_leader && m?.dept
+          ? [m.dept]
+          : []
+    for (const d of leadDepts) {
+      const dd = String(d || '').trim()
+      if (dd) tokens.add(`Trưởng phòng ${dd}`)
+    }
+    return tokens
+  }, [filterPic, picMembers])
+
+  // Bước có PIC khớp bộ lọc chưa? Không lọc PIC -> luôn đúng.
+  const picMatches = (pics: string[]) =>
+    !picFilterTokens || pics.some((p) => picFilterTokens.has(p))
+
   const reportItems = useMemo((): ReportItem[] => {
     if (!activeData) return []
     const items: ReportItem[] = []
@@ -232,7 +257,7 @@ export function ReportPage() {
         // Lọc thêm theo Phòng / PIC (nếu có chọn).
         const dept = (n.dept || '').trim()
         if (filterDept && dept !== filterDept) continue
-        if (filterPic && !toPicArray(n.pic).includes(filterPic)) continue
+        if (filterPic && !picMatches(toPicArray(n.pic))) continue
         // Ngày dự kiến = lịch HIỆN TẠI (động) — khớp trang chi tiết dự án.
         const due = dates[n.node_id]?.due
         if (!due) continue
@@ -248,7 +273,7 @@ export function ReportPage() {
     }
     items.sort((a, b) => a.due.getTime() - b.due.getTime())
     return items
-  }, [activeData, reportRange, filterDept, filterPic, filterStatus])
+  }, [activeData, reportRange, filterDept, filterPic, filterStatus, picFilterTokens])
 
   const openProject = (projectId: number) => {
     navigate(`/projects/${projectId}`)
@@ -290,7 +315,7 @@ export function ReportPage() {
         // Lọc theo Trạng thái / Phòng / PIC — khớp đúng bảng đang hiển thị.
         if (filterStatus && n.status !== filterStatus) continue
         if (filterDept && (n.dept || '').trim() !== filterDept) continue
-        if (filterPic && !toPicArray(n.pic).includes(filterPic)) continue
+        if (filterPic && !picMatches(toPicArray(n.pic))) continue
         const due = dates[n.node_id]?.due
         if (!due) continue
         const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate())

@@ -379,6 +379,15 @@ export function NodeTable({
                       const value = e.target.value
                       const payload: NodePatchPayload = { status: value }
                       if (value === 'Đã xong') {
+                        // Hoàn thành thì BẮT BUỘC có ghi chú hoặc file đính kèm.
+                        const hasNote = !!(node.notes && node.notes.trim())
+                        if (!hasNote && attachments.length === 0) {
+                          toast(
+                            'Bước hoàn thành cần ít nhất 1 ghi chú hoặc 1 file đính kèm — hãy thêm trước khi đánh dấu “Đã xong”.',
+                          )
+                          setSaveTick((t) => t + 1) // reset select về giá trị cũ
+                          return
+                        }
                         const pending = unsatisfiedDeps(node, allNodes)
                         if (pending.length) {
                           toast(
@@ -452,6 +461,15 @@ export function NodeTable({
                       if (value !== current) {
                         // Điền ngày thực tế -> tự chuyển bước sang 'Đã xong'.
                         if (value) {
+                          // Hoàn thành thì BẮT BUỘC có ghi chú hoặc file đính kèm.
+                          const hasNote = !!(node.notes && node.notes.trim())
+                          if (!hasNote && attachments.length === 0) {
+                            toast(
+                              'Bước hoàn thành cần ít nhất 1 ghi chú hoặc 1 file đính kèm — hãy thêm trước khi đánh dấu “Đã xong”.',
+                            )
+                            e.target.value = current // trả ô về ngày cũ
+                            return
+                          }
                           const pending = unsatisfiedDeps(node, allNodes)
                           if (pending.length) {
                             toast(
