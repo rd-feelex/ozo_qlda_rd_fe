@@ -224,6 +224,9 @@ export function NodeTable({
             const nodeDone = node.status === 'Đã xong' || node.status === 'Bỏ qua'
             const lockedRow = !!canEditLockedRow && !canEditLockedRow(node)
             const actualDisabled = disabled || lockedRow
+            // PHÂN CÔNG PIC: chỉ Quản lý & trưởng phòng của bước mới được phân/đổi.
+            // PIC thường chỉ xem danh sách PIC, không tự thêm/bỏ người phụ trách.
+            const picDisabled = disabled || lockedRow
             const doneLocked = nodeDone && lockedRow
             const doneDisabled = disabled || doneLocked
             const pics = toPicArray(node.pic)
@@ -286,7 +289,7 @@ export function NodeTable({
                               {b.symbol}
                             </span>
                           )}
-                          {!disabled && (
+                          {!picDisabled && (
                             <button
                               type="button"
                               className="pic-x"
@@ -306,7 +309,7 @@ export function NodeTable({
                       className="ed-cell pic-add-input"
                       list={picListIdFor(node.dept)}
                       placeholder={pics.length ? '+ thêm PIC' : 'Chọn / gõ tên'}
-                      disabled={disabled}
+                      disabled={picDisabled}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                           e.preventDefault()
