@@ -43,18 +43,13 @@
   opacity: 0.92;
 }
 
-/* Logo Feelex là wordmark chữ xanh trên nền trắng -> đặt trong "chip" trắng bo
-   góc để nổi bật trên thanh appbar màu teal. Ảnh đã có sẵn nền trắng nên chỉ cần
-   bo góc + đệm là thành chip liền mạch. */
+/* Logo Feelex bản TRẮNG nền trong suốt -> đặt thẳng lên thanh appbar teal, không
+   cần "chip" trắng. (Bản xanh trong suốt dùng cho thẻ đăng nhập nền trắng.) */
 .brand-logo {
   display: block;
-  height: 34px;
+  height: 36px;
   width: auto;
   flex: none;
-  padding: 4px 9px;
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .brand-text {

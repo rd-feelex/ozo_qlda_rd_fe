@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
-import logoUrl from "../assets/feelex-logo.png";
+import logoUrl from "../assets/feelex-logo-white.png";
 import {
       readThemeChoice,
       resolveTheme,
