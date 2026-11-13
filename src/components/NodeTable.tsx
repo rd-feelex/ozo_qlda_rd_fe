@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { Attachment, NodePatchPayload, ProjectNode } from '../types'
 import { DEFAULT_DEPTS, STATUS_OPTIONS } from '../constants'
@@ -90,6 +90,39 @@ const ACCEPT_FILES =
 
 // Khớp giới hạn multer ở backend (uploadRoutes.js).
 const MAX_UPLOAD_MB = 25
+
+// Nhận diện URL trong "kết quả" để hiện link bấm được (không phải copy/paste).
+function extractUrls(text: string): string[] {
+  return String(text || '').match(/https?:\/\/[^\s]+/g) || []
+}
+// Tách text thành đoạn chữ + link bấm được. Dùng trong ô bảng (bấm link mở thẳng,
+// bấm chỗ khác mở form) nên link phải stopPropagation.
+function linkify(text: string): ReactNode[] {
+  const out: ReactNode[] = []
+  const re = /https?:\/\/[^\s]+/g
+  let last = 0
+  let m: RegExpExecArray | null
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) out.push(text.slice(last, m.index))
+    const url = m[0]
+    out.push(
+      <a
+        key={`${m.index}-${url}`}
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="result-link"
+        title={`Mở liên kết: ${url}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {url}
+      </a>,
+    )
+    last = m.index + url.length
+  }
+  if (last < text.length) out.push(text.slice(last))
+  return out
+}
 
 function statusSelectClass(status: string) {
   if (status === 'Đã xong') return 'ed-cell stsel-done'
@@ -563,8 +596,9 @@ export function NodeTable({
                   />
                 </td>
                 <td className="col-result">
-                  <button
-                    type="button"
+                  <div
+                    role="button"
+                    tabIndex={0}
                     className="result-cell-btn"
                     title={
                       doneLocked
@@ -578,9 +612,19 @@ export function NodeTable({
                         editable: !doneDisabled,
                       })
                     }
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        setNotesEdit({
+                          nodeId: node.node_id,
+                          value: node.notes || '',
+                          editable: !doneDisabled,
+                        })
+                      }
+                    }}
                   >
                     {node.notes ? (
-                      <span className="result-notes">{node.notes}</span>
+                      <span className="result-notes">{linkify(node.notes)}</span>
                     ) : (
                       <span className="notes-placeholder">Nhập kết quả…</span>
                     )}
@@ -604,7 +648,7 @@ export function NodeTable({
                         )}
                       </span>
                     )}
-                  </button>
+                  </div>
                 </td>
               </tr>
             )
@@ -696,6 +740,22 @@ export function NodeTable({
                   setNotesEdit((s) => (s ? { ...s, value: e.target.value } : s))
                 }
               />
+              {extractUrls(notesEdit.value).length > 0 && (
+                <div className="result-links">
+                  {extractUrls(notesEdit.value).map((u, i) => (
+                    <a
+                      key={`${i}-${u}`}
+                      href={u}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="result-link"
+                      title={`Mở liên kết: ${u}`}
+                    >
+                      🔗 {u}
+                    </a>
+                  ))}
+                </div>
+              )}
               <div className="result-att-block">
                 <div className="result-att-head">
                   <span className="result-field-label">File đính kèm</span>

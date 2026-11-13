@@ -243,3 +243,12 @@
   background: var(--warn-bg);
   color: var(--warn-text);
 }
+/* Link trong ô Kết quả: bấm là mở thẳng (đã stopPropagation để không mở form). */
+.result-link {
+  color: var(--info);
+  text-decoration: underline;
+  word-break: break-all;
+}
+.result-link:hover {
+  color: var(--info-text);
+}

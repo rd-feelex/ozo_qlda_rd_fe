@@ -215,6 +215,23 @@
   letter-spacing: var(--tracking-caps);
   white-space: nowrap;
 }
+/* Link phát hiện trong ô Nhập (form Kết quả) — bấm mở thẳng. */
+.result-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: var(--sp-2);
+}
+.result-links a {
+  color: var(--info);
+  text-decoration: none;
+  font-size: var(--fs-sm);
+  word-break: break-all;
+}
+.result-links a:hover {
+  text-decoration: underline;
+}
+
 .result-att-block {
   margin-top: var(--sp-3);
   border-top: 1px solid var(--border);
