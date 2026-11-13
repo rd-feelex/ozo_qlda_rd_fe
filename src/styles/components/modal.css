@@ -174,12 +174,70 @@
 
 .notes-textarea {
   width: 100%;
-  min-height: 180px;
+  min-height: 150px;
   resize: vertical;
   padding: var(--sp-3);
   font: inherit;
   font-size: var(--fs-base);
   line-height: var(--lh);
+}
+
+/* ---------- Form "Kết quả" (gộp Ghi chú + Đính kèm) ---------- */
+.result-modal {
+  width: min(600px, 95vw);
+}
+.result-field-label {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--text-3);
+  margin: var(--sp-2) 0 4px;
+}
+/* Khung "Yêu cầu" của bước — nền vàng nhạt, nổi bật cho PIC biết cần nhập gì. */
+.result-req-box {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-radius: var(--r-xs);
+  padding: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-2);
+  color: var(--warn-text);
+  font-size: var(--fs-sm);
+}
+.result-req-label {
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--tracking-caps);
+  white-space: nowrap;
+}
+.result-att-block {
+  margin-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-2);
+}
+.result-att-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.result-att-head .result-field-label {
+  margin: 0;
+}
+.result-att-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+.result-att-empty {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
 }
 
 /* ---------- Xem ảnh đính kèm ---------- */

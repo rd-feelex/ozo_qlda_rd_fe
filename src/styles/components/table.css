@@ -187,3 +187,59 @@
 .col-att {
   width: 130px;
 }
+
+/* Cột "Kết quả" gộp Ghi chú + Đính kèm -> 1 ô mở form. */
+.col-result {
+  width: 230px;
+}
+.result-cell-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 260px;
+  text-align: left;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  padding: 6px 9px;
+  cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.result-cell-btn:hover {
+  border-color: var(--brand-300);
+  background: var(--brand-soft);
+}
+.result-notes {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.35;
+}
+.result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.result-att-badge,
+.result-req-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: var(--pill);
+  white-space: nowrap;
+}
+.result-att-badge {
+  background: var(--info-bg);
+  color: var(--info-text);
+}
+.result-req-flag {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}

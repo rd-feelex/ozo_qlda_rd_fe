@@ -8,6 +8,7 @@ import { workingDaysBetween } from '../datePlanner'
 import { afterStringToArray, createsCycle, getAfter, unsatisfiedDeps } from '../nodeDeps'
 import { picBadge, usePicMembers, picDeptOf, picMemberDepts, toPicArray } from '../picMembers'
 import { NODE_DESCRIPTIONS } from '../nodeDescriptions'
+import { NODE_REQUIREMENTS } from '../nodeRequirements'
 import { twinDurationOf } from '../workflowGraph'
 import { api } from '../api'
 
@@ -173,6 +174,38 @@ export function NodeTable({
     setNotesEdit(null)
   }
 
+  const nodeById = (id: string) => allNodes.find((n) => n.node_id === id) || null
+  const attachmentsOf = (id: string): Attachment[] => {
+    const a = nodeById(id)?.attachments
+    return Array.isArray(a) ? a : []
+  }
+
+  // Dùng chung cho form Kết quả (modal): upload / xoá đính kèm theo nodeId, đọc
+  // danh sách hiện tại từ allNodes nên modal tự cập nhật sau khi lưu.
+  async function addAttachment(nodeId: string, file: File) {
+    if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
+      toast(
+        `File "${file.name}" nặng ${(file.size / 1024 / 1024).toFixed(1)}MB — tối đa ${MAX_UPLOAD_MB}MB`,
+      )
+      return
+    }
+    setUploadingKey(nodeId)
+    try {
+      const att = await api.uploadFile(file)
+      await save(nodeId, { attachments: [...attachmentsOf(nodeId), att] })
+    } catch (err) {
+      toast((err as Error).message)
+    } finally {
+      setUploadingKey(null)
+    }
+  }
+
+  function removeAttachment(nodeId: string, idx: number) {
+    void save(nodeId, {
+      attachments: attachmentsOf(nodeId).filter((_, i) => i !== idx),
+    })
+  }
+
   return (
     <>
       {/* Fallback: đầy đủ (bước không có phòng hoặc phòng chưa có PIC). */}
@@ -208,8 +241,7 @@ export function NodeTable({
             <th className="col-date">Thực tế</th>
             <th className="col-late">Trễ</th>
             <th className="col-deps">Sau bước</th>
-            <th className="col-notes">Ghi chú</th>
-            <th className="col-att">Đính kèm file,ảnh</th>
+            <th className="col-result">Kết quả (ghi chú &amp; đính kèm)</th>
           </tr>
         </thead>
         <tbody>
@@ -530,14 +562,14 @@ export function NodeTable({
                     }}
                   />
                 </td>
-                <td>
+                <td className="col-result">
                   <button
                     type="button"
-                    className="notes-cell-btn"
+                    className="result-cell-btn"
                     title={
                       doneLocked
-                        ? node.notes || 'Bước đã kết thúc — chỉ xem ghi chú'
-                        : node.notes || 'Bấm để ghi chú'
+                        ? 'Bước đã kết thúc — bấm để xem kết quả'
+                        : 'Bấm để nhập kết quả / đính kèm file'
                     }
                     onClick={() =>
                       setNotesEdit({
@@ -548,93 +580,31 @@ export function NodeTable({
                     }
                   >
                     {node.notes ? (
-                      node.notes
+                      <span className="result-notes">{node.notes}</span>
                     ) : (
-                      <span className="notes-placeholder">Ghi chú…</span>
+                      <span className="notes-placeholder">Nhập kết quả…</span>
+                    )}
+                    {(attachments.length > 0 || NODE_REQUIREMENTS[node.node_id]) && (
+                      <span className="result-meta">
+                        {attachments.length > 0 && (
+                          <span
+                            className="result-att-badge"
+                            title={`${attachments.length} file đính kèm`}
+                          >
+                            📎 {attachments.length}
+                          </span>
+                        )}
+                        {NODE_REQUIREMENTS[node.node_id] && (
+                          <span
+                            className="result-req-flag"
+                            title={`Yêu cầu: ${NODE_REQUIREMENTS[node.node_id]}`}
+                          >
+                            ⚑ Yêu cầu
+                          </span>
+                        )}
+                      </span>
                     )}
                   </button>
-                </td>
-                <td className="col-att">
-                  {attachments.map((att, idx) => (
-                    <span key={`${att.url}-${idx}`} className="att-chip">
-                      {isPreviewable(att) ? (
-                        <a
-                          href={att.url}
-                          title="Xem ảnh"
-                          onClick={(e) => {
-                            e.preventDefault()
-                            setImgPreview({
-                              url: att.url,
-                              name: att.name || att.url,
-                              nodeId: node.node_id,
-                              nodeName: node.node_name || node.node_id,
-                            })
-                          }}
-                        >
-                          {fileIcon(att)} {att.name || att.url}
-                        </a>
-                      ) : (
-                        <a
-                          href={att.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          download={att.name || undefined}
-                          title={`Mở / tải về: ${att.name || att.url}`}
-                        >
-                          {fileIcon(att)} {att.name || att.url}
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        className="att-x"
-                        title={doneLocked ? 'Bước đã kết thúc — không xoá được' : 'Xoá'}
-                        disabled={doneDisabled}
-                        onClick={() => {
-                          const next = attachments.filter((_, i) => i !== idx)
-                          void save(node.node_id, { attachments: next })
-                        }}
-                      >
-                        ×
-                      </button>
-                    </span>
-                  ))}
-                  <label
-                    className={`btn sm att-add ${doneDisabled || uploadingKey === node.node_id ? 'is-disabled' : ''}`}
-                    title={
-                      doneLocked
-                        ? 'Bước đã kết thúc — chỉ trưởng phòng/quản lý đính kèm thêm được'
-                        : `Đính kèm ảnh hoặc file (PDF, Word, Excel…), tối đa ${MAX_UPLOAD_MB}MB`
-                    }
-                  >
-                    {uploadingKey === node.node_id ? 'Đang tải…' : '📎 +'}
-                    <input
-                      type="file"
-                      style={{ display: 'none' }}
-                      accept={ACCEPT_FILES}
-                      disabled={doneDisabled || uploadingKey === node.node_id}
-                      onChange={async (e) => {
-                        const file = e.target.files?.[0]
-                        e.target.value = ''
-                        if (!file) return
-                        if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
-                          toast(
-                            `File "${file.name}" nặng ${(file.size / 1024 / 1024).toFixed(1)}MB — tối đa ${MAX_UPLOAD_MB}MB`,
-                          )
-                          return
-                        }
-                        setUploadingKey(node.node_id)
-                        try {
-                          const att = await api.uploadFile(file)
-                          const next: Attachment[] = [...attachments, att]
-                          await save(node.node_id, { attachments: next })
-                        } catch (err) {
-                          toast((err as Error).message)
-                        } finally {
-                          setUploadingKey(null)
-                        }
-                      }}
-                    />
-                  </label>
                 </td>
               </tr>
             )
@@ -694,34 +664,110 @@ export function NodeTable({
         createPortal(
           <div className="modal-backdrop" onClick={() => setNotesEdit(null)}>
             <div
-              className="modal-card notes-modal"
+              className="modal-card notes-modal result-modal"
               onClick={(e) => e.stopPropagation()}
             >
               <h3 className="notes-modal-title">
-                Ghi chú — bước {notesEdit.nodeId}
+                Kết quả – bước {notesEdit.nodeId}
                 {(() => {
-                  const node = allNodes.find(
-                    (n) => n.node_id === notesEdit.nodeId,
-                  )
-                  const nm = node?.node_name
+                  const nm = nodeById(notesEdit.nodeId)?.node_name
                   return nm && nm !== notesEdit.nodeId ? `: ${nm}` : ''
                 })()}
               </h3>
               {projectInfo && (
                 <div className="notes-modal-sub">
-                  {projectInfo.code} — {projectInfo.name}
+                  DA: {projectInfo.code} — {projectInfo.name}
                 </div>
               )}
+              {NODE_REQUIREMENTS[notesEdit.nodeId] && (
+                <div className="result-req-box">
+                  <span className="result-req-label">Yêu cầu</span>
+                  <span>{NODE_REQUIREMENTS[notesEdit.nodeId]}</span>
+                </div>
+              )}
+              <label className="result-field-label">Nhập kết quả</label>
               <textarea
                 className="notes-textarea"
                 autoFocus
                 value={notesEdit.value}
                 readOnly={!notesEdit.editable}
-                placeholder="Nhập ghi chú..."
+                placeholder="Nhập kết quả / ghi chú..."
                 onChange={(e) =>
                   setNotesEdit((s) => (s ? { ...s, value: e.target.value } : s))
                 }
               />
+              <div className="result-att-block">
+                <div className="result-att-head">
+                  <span className="result-field-label">File đính kèm</span>
+                  {notesEdit.editable && (
+                    <label
+                      className={`btn sm att-add ${uploadingKey === notesEdit.nodeId ? 'is-disabled' : ''}`}
+                      title={`Đính kèm ảnh hoặc file (PDF, Word, Excel…), tối đa ${MAX_UPLOAD_MB}MB`}
+                    >
+                      {uploadingKey === notesEdit.nodeId ? 'Đang tải…' : '📎 + Thêm file'}
+                      <input
+                        type="file"
+                        style={{ display: 'none' }}
+                        accept={ACCEPT_FILES}
+                        disabled={uploadingKey === notesEdit.nodeId}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0]
+                          e.target.value = ''
+                          if (file) await addAttachment(notesEdit.nodeId, file)
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
+                <div className="result-att-list">
+                  {attachmentsOf(notesEdit.nodeId).length === 0 && (
+                    <span className="result-att-empty">Chưa có file đính kèm</span>
+                  )}
+                  {attachmentsOf(notesEdit.nodeId).map((att, idx) => (
+                    <span key={`${att.url}-${idx}`} className="att-chip">
+                      {isPreviewable(att) ? (
+                        <a
+                          href={att.url}
+                          title="Xem ảnh"
+                          onClick={(e) => {
+                            e.preventDefault()
+                            setImgPreview({
+                              url: att.url,
+                              name: att.name || att.url,
+                              nodeId: notesEdit.nodeId,
+                              nodeName:
+                                nodeById(notesEdit.nodeId)?.node_name ||
+                                notesEdit.nodeId,
+                            })
+                          }}
+                        >
+                          {fileIcon(att)} {att.name || att.url}
+                        </a>
+                      ) : (
+                        <a
+                          href={att.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download={att.name || undefined}
+                          title={`Mở / tải về: ${att.name || att.url}`}
+                        >
+                          {fileIcon(att)} {att.name || att.url}
+                        </a>
+                      )}
+                      {notesEdit.editable && (
+                        <button
+                          type="button"
+                          className="att-x"
+                          title="Xoá"
+                          onClick={() => removeAttachment(notesEdit.nodeId, idx)}
+                        >
+                          ×
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              </div>
               <div className="modal-actions">
                 <button
                   type="button"
