@@ -341,7 +341,9 @@ export function MilestonePage() {
   // Mặc định khi mới vào: chỉ hiện dự án "Đang hoạt động".
   const [filterStatus, setFilterStatus] = useState(DEFAULT_PROJECT_STATUS)
   const [showExport, setShowExport] = useState(false)
-  // Chọn khoảng tuần theo chỉ số trong mảng all.weeks (W## như trong bảng).
+  // Nguồn xuất: bảng Milestone đầy đủ ('all') hay bảng Ngày hàng về G3 ('g3').
+  const [exportSource, setExportSource] = useState<'all' | 'g3'>('all')
+  // Chọn khoảng tuần theo chỉ số trong mảng weeks của bảng đang xuất (W## như trong bảng).
   const [exportFromWk, setExportFromWk] = useState('')
   const [exportToWk, setExportToWk] = useState('')
   const [exportMsg, setExportMsg] = useState<string | null>(null)
@@ -403,9 +405,11 @@ export function MilestonePage() {
 
   const openProject = (projectId: number) => navigate(`/projects/${projectId}`)
 
-  // Mở hộp thoại xuất; mặc định = từ tuần đầu tới tuần cuối của bảng.
-  const openExport = () => {
-    const n = all?.weeks.length ?? 0
+  // Mở hộp thoại xuất; mặc định = từ tuần đầu tới tuần cuối của bảng được chọn.
+  const openExport = (source: 'all' | 'g3' = 'all') => {
+    setExportSource(source)
+    const g = source === 'g3' ? g3 : all
+    const n = g?.weeks.length ?? 0
     setExportFromWk(n ? '0' : '')
     setExportToWk(n ? String(n - 1) : '')
     setExportMsg(null)
@@ -416,7 +420,8 @@ export function MilestonePage() {
   // tuần là 1 cột 'Tuần N' (thứ tự tuần trong tháng), dòng = sản phẩm, ô = tên bước
   // kèm phòng ban "Tên bước (Phòng)". Dùng đúng dữ liệu `all` (đã lọc phòng ban).
   const exportExcel = async () => {
-    if (!all || all.weeks.length === 0) {
+    const g = exportSource === 'g3' ? g3 : all
+    if (!g || g.weeks.length === 0) {
       setExportMsg('Không có dữ liệu để xuất.')
       return
     }
@@ -436,18 +441,27 @@ export function MilestonePage() {
       return t
     }
 
-    const weeks = all.weeks.slice(fromIdx, toIdx + 1)
+    const weeks = g.weeks.slice(fromIdx, toIdx + 1)
 
-    // Nội dung 1 ô: gộp các bước của dự án rơi vào tuần đó -> "Tên bước (Phòng)".
+    // Nội dung 1 ô: gộp các bước của dự án rơi vào tuần đó. Milestone -> "Tên bước
+    // (Phòng)"; Ngày hàng về (G3) -> ngày hàng về dd/mm/yyyy.
     const cellFor = (row: ProjectRow, w: Week) => {
       const chips = row.steps.filter((s) => s.year === w.year && s.week === w.week)
-      return chips
-        .map((s) => s.name + (s.dept ? ` (${s.dept})` : ''))
-        .join('\n')
+      if (exportSource === 'g3') {
+        return chips
+          .map(
+            (s) =>
+              `${String(s.end.getDate()).padStart(2, '0')}/${String(
+                s.end.getMonth() + 1,
+              ).padStart(2, '0')}/${s.end.getFullYear()}`,
+          )
+          .join('\n')
+      }
+      return chips.map((s) => s.name + (s.dept ? ` (${s.dept})` : '')).join('\n')
     }
 
     // Bỏ dự án không có bước nào trong khoảng tuần đã chọn.
-    const rows = all.rows.filter((row) =>
+    const rows = g.rows.filter((row) =>
       weeks.some((w) => row.steps.some((s) => s.year === w.year && s.week === w.week)),
     )
     if (rows.length === 0) {
@@ -541,11 +555,13 @@ export function MilestonePage() {
     ws['!rows'] = rowHeights
 
     const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, ws, 'Milestone')
+    const sheetName = exportSource === 'g3' ? 'Ngày hàng về' : 'Milestone'
+    XLSX.utils.book_append_sheet(wb, ws, sheetName)
+    const prefix = exportSource === 'g3' ? 'ngay-hang-ve' : 'milestone'
     const suffix = filterDept ? `_${filterDept}` : ''
     XLSX.writeFile(
       wb,
-      `milestone_W${weeks[0].week}-den-W${weeks[weeks.length - 1].week}${suffix}.xlsx`,
+      `${prefix}_W${weeks[0].week}-den-W${weeks[weeks.length - 1].week}${suffix}.xlsx`,
     )
     setShowExport(false)
   }
@@ -582,7 +598,7 @@ export function MilestonePage() {
         <div className="mstone-toolbar">
           <h2 style={{ margin: 0 }}>📅 Milestone — tiến độ theo tuần</h2>
           <div className="report-filters">
-            <button type="button" className="btn sm" onClick={openExport}>
+            <button type="button" className="btn sm" onClick={() => openExport('all')}>
               ⬇ Xuất Excel
             </button>
             <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
@@ -643,7 +659,14 @@ export function MilestonePage() {
       )}
 
       <div className="project-header" style={{ margin: isGuest ? '0 0 14px' : '22px 0 14px' }}>
-        <h2>🚚 Ngày hàng về (chỉ bước G3 — Sản xuất lô đầu và kiểm nghiệm)</h2>
+        <div className="mstone-toolbar">
+          <h2 style={{ margin: 0 }}>🚚 Ngày hàng về (chỉ bước G3 — Sản xuất lô đầu và kiểm nghiệm)</h2>
+          <div className="report-filters">
+            <button type="button" className="btn sm" onClick={() => openExport('g3')}>
+              ⬇ Xuất Excel
+            </button>
+          </div>
+        </div>
         <div className="meta">
           {g3?.minDate && (
             <span>
@@ -675,10 +698,18 @@ export function MilestonePage() {
       {showExport && (
         <div className="modal-backdrop" onClick={() => setShowExport(false)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <h3 className="edit-modal-title">Xuất Excel — Milestone theo tuần</h3>
+            <h3 className="edit-modal-title">
+              {exportSource === 'g3'
+                ? 'Xuất Excel — Ngày hàng về (G3) theo tuần'
+                : 'Xuất Excel — Milestone theo tuần'}
+            </h3>
             <div className="modal-sub">
               Xuất dạng lịch: cột nhóm theo <strong>tháng / tuần</strong>, dòng = sản phẩm,
-              mỗi ô ghi <strong>tên bước (phòng)</strong>. Chọn khoảng tuần cần xuất.
+              mỗi ô ghi{' '}
+              <strong>
+                {exportSource === 'g3' ? 'ngày hàng về (dd/mm/yyyy)' : 'tên bước (phòng)'}
+              </strong>
+              . Chọn khoảng tuần cần xuất.
               {filterDept && (
                 <>
                   {' '}
@@ -690,7 +721,7 @@ export function MilestonePage() {
               <label>
                 Từ tuần{' '}
                 <select value={exportFromWk} onChange={(e) => setExportFromWk(e.target.value)}>
-                  {all?.weeks.map((w, i) => (
+                  {(exportSource === 'g3' ? g3 : all)?.weeks.map((w, i) => (
                     <option key={`from-${w.year}-${w.week}`} value={String(i)}>
                       W{w.week} ({fmtDayMonth(w.start)}/{w.year})
                     </option>
@@ -700,7 +731,7 @@ export function MilestonePage() {
               <label>
                 Đến tuần{' '}
                 <select value={exportToWk} onChange={(e) => setExportToWk(e.target.value)}>
-                  {all?.weeks.map((w, i) => (
+                  {(exportSource === 'g3' ? g3 : all)?.weeks.map((w, i) => (
                     <option key={`to-${w.year}-${w.week}`} value={String(i)}>
                       W{w.week} ({fmtDayMonth(w.start)}/{w.year})
                     </option>
