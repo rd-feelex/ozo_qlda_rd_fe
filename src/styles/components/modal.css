@@ -198,7 +198,7 @@
 /* Khung "Yêu cầu" của bước — nền vàng nhạt, nổi bật cho PIC biết cần nhập gì. */
 .result-req-box {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: var(--sp-2);
   background: var(--warn-bg);
   border: 1px solid var(--warn-line);
@@ -207,6 +207,11 @@
   margin-bottom: var(--sp-2);
   color: var(--warn-text);
   font-size: var(--fs-sm);
+}
+/* Giữ xuống dòng của yêu cầu nhiều dòng (vd A1, B1). */
+.result-req-box > span:last-child {
+  white-space: pre-line;
+  line-height: 1.4;
 }
 .result-req-label {
   font-weight: 800;
