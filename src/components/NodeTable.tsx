@@ -8,7 +8,7 @@ import { workingDaysBetween } from '../datePlanner'
 import { afterStringToArray, createsCycle, getAfter, unsatisfiedDeps } from '../nodeDeps'
 import { picBadge, usePicMembers, picDeptOf, picMemberDepts, toPicArray } from '../picMembers'
 import { NODE_DESCRIPTIONS } from '../nodeDescriptions'
-import { NODE_REQUIREMENTS } from '../nodeRequirements'
+import { requirementOf } from '../nodeRequirements'
 import { twinDurationOf } from '../workflowGraph'
 import { api } from '../api'
 
@@ -159,6 +159,8 @@ export function NodeTable({
   } | null>(null)
   const picMembers = usePicMembers()
   const validIds = new Set(allNodes.map((n) => n.node_id))
+  // Dự án MỚI có bước B0; dự án CŨ không có. Dùng để chọn đúng text "Yêu cầu" A1.
+  const projectHasB0 = allNodes.some((n) => n.node_id === 'B0')
   const depts = Array.from(new Set([...DEFAULT_DEPTS, ...picMemberDepts(), ...deptList])).filter(Boolean).sort((a, b) =>
     a.localeCompare(b, 'vi'),
   )
@@ -296,6 +298,7 @@ export function NodeTable({
             const doneDisabled = disabled || doneLocked
             const pics = toPicArray(node.pic)
             const attachments = Array.isArray(node.attachments) ? node.attachments : []
+            const nodeReq = requirementOf(node.node_id, projectHasB0)
             const late = lateByNodeId[node.node_id] || 0
             const dates = datesByNodeId[node.node_id]
             // Bước song song bị khoá số ngày (G2 ↔ G3): sửa bên này bên kia đi theo.
@@ -628,7 +631,7 @@ export function NodeTable({
                     ) : (
                       <span className="notes-placeholder">Nhập kết quả…</span>
                     )}
-                    {(attachments.length > 0 || NODE_REQUIREMENTS[node.node_id]) && (
+                    {(attachments.length > 0 || nodeReq) && (
                       <span className="result-meta">
                         {attachments.length > 0 && (
                           <span
@@ -638,10 +641,10 @@ export function NodeTable({
                             📎 {attachments.length}
                           </span>
                         )}
-                        {NODE_REQUIREMENTS[node.node_id] && (
+                        {nodeReq && (
                           <span
                             className="result-req-flag"
-                            title={`Yêu cầu: ${NODE_REQUIREMENTS[node.node_id]}`}
+                            title={`Yêu cầu: ${nodeReq}`}
                           >
                             ⚑ Yêu cầu
                           </span>
@@ -723,10 +726,10 @@ export function NodeTable({
                   DA: {projectInfo.code} — {projectInfo.name}
                 </div>
               )}
-              {NODE_REQUIREMENTS[notesEdit.nodeId] && (
+              {requirementOf(notesEdit.nodeId, projectHasB0) && (
                 <div className="result-req-box">
                   <span className="result-req-label">Yêu cầu</span>
-                  <span>{NODE_REQUIREMENTS[notesEdit.nodeId]}</span>
+                  <span>{requirementOf(notesEdit.nodeId, projectHasB0)}</span>
                 </div>
               )}
               <label className="result-field-label">Nhập kết quả</label>
