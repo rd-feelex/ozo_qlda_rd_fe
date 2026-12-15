@@ -4,6 +4,7 @@
 // Hỗ trợ nhiều dòng (\n) — form dùng white-space: pre-line để giữ xuống dòng.
 export const NODE_REQUIREMENTS: Record<string, string> = {
   A1: 'Thông tin chung về dự án đã được phê duyệt (File thông tin sản phẩm hoặc mô tả tổng quan về dự án)',
+  B0: 'Thông tin order nguyên liệu (nếu có)',
   B7: 'Thông tin order mẫu',
   B8: 'Thông tin tờ HDSD dự kiến',
   C2: 'Thông tin bao bì duyệt sản xuất (hình ảnh và chất liệu)',
