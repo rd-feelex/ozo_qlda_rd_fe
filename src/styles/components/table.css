@@ -239,29 +239,6 @@
   background: var(--info-bg);
   color: var(--info-text);
 }
-/* Chip file đính kèm hiện TÊN file, bấm mở/xem (đã stopPropagation). */
-.result-att-file {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  max-width: 100%;
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  padding: 1px 8px;
-  border-radius: var(--pill);
-  background: var(--info-bg);
-  color: var(--info-text);
-  text-decoration: none;
-}
-.result-att-file:hover {
-  text-decoration: underline;
-}
-.result-att-name {
-  max-width: 160px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .result-req-flag {
   background: var(--warn-bg);
   color: var(--warn-text);
