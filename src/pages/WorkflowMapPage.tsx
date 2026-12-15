@@ -48,7 +48,7 @@ export function WorkflowMapPage() {
     <div className="wf-page">
       <div className="wf-head">
         <div className="wf-title">
-          <h3>Sơ đồ quy trình 26 bước</h3>
+          <h3>Sơ đồ quy trình 27 bước</h3>
           <span className="wf-sub">
             7 giai đoạn A–G · mũi tên = thứ tự phụ thuộc (bước sau chỉ bắt đầu khi
             bước trước xong)

@@ -1,4 +1,4 @@
-// Sơ đồ quy trình chuẩn 26 bước (A–G) để vẽ dạng flowchart (giống draw.io).
+// Sơ đồ quy trình chuẩn 27 bước (A–G) để vẽ dạng flowchart (giống draw.io).
 // ĐỒNG BỘ THỦ CÔNG với backend: src/constants/workflowNodes.js
 // (đây là dữ liệu tham chiếu tĩnh của quy trình mẫu, không phải dữ liệu 1 dự án cụ thể).
 
@@ -14,7 +14,8 @@ export type WorkflowStep = {
 
 export const WORKFLOW_STEPS: WorkflowStep[] = [
   { code: 'A1', stage: 'A', stageName: 'Ý tưởng & Duyệt', name: 'Phê duyệt triển khai dự án', dept: 'RD', duration: 15, after: [] },
-  { code: 'B1', stage: 'B', stageName: 'Nghiên cứu bào chế', name: 'Chuẩn bị nguyên liệu nghiên cứu', dept: 'PP', duration: 15, after: ['A1'] },
+  { code: 'B0', stage: 'B', stageName: 'Nghiên cứu bào chế', name: 'Order nguyên liệu nghiên cứu', dept: 'PP', duration: 3, after: ['A1'] },
+  { code: 'B1', stage: 'B', stageName: 'Nghiên cứu bào chế', name: 'Chuẩn bị nguyên liệu nghiên cứu', dept: 'PP', duration: 15, after: ['B0'] },
   { code: 'B2', stage: 'B', stageName: 'Nghiên cứu bào chế', name: 'Nghiên cứu bào chế', dept: 'RD', duration: 15, after: ['B1'] },
   { code: 'B3', stage: 'B', stageName: 'Nghiên cứu bào chế', name: 'Đánh giá cảm quan', dept: 'RD', duration: 3, after: ['B2'] },
   { code: 'B4', stage: 'B', stageName: 'Nghiên cứu bào chế', name: 'Đánh giá tác dụng sơ bộ', dept: 'RD', duration: 15, after: ['B2'] },

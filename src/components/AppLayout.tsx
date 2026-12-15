@@ -123,7 +123,7 @@ export function AppLayout() {
                                                 Quản lý dự án ra mắt sản phẩm
                                           </span>
                                           <span className="brand-sub">
-                                                26 bước · 7 nhánh A–G · ngày dự
+                                                27 bước · 7 nhánh A–G · ngày dự
                                                 kiến tự tính theo dependency
                                           </span>
                                     </span>
