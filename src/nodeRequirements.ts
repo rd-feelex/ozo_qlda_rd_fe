@@ -15,13 +15,18 @@ export const NODE_REQUIREMENTS: Record<string, string> = {
   G3: 'Phê duyệt mở bán',
 }
 
-// A1 của DỰ ÁN CŨ (không có bước B0): giữ bản 2 mục, vì A1 vẫn gánh phần
-// "order nguyên liệu". Dự án MỚI có B0 thì A1 dùng bản rút gọn ở trên.
+// Yêu cầu RIÊNG cho DỰ ÁN CŨ (không có bước B0), vì A1/B1 lúc đó còn gánh phần
+// "order nguyên liệu". Dự án MỚI có B0 thì A1 rút gọn và B1 không có yêu cầu.
 const A1_LEGACY_NO_B0 =
   '1. Thông tin chung về dự án (File thông tin sản phẩm hoặc mô tả tổng quan về dự án)\n2. Danh sách nguyên liệu order PP (nếu có)'
+const B1_LEGACY_NO_B0 =
+  'Xem Danh sách nguyên liệu order ở Bước A1.\nNếu không có => chuyển trạng thái Đã xong'
 
 // hasB0 = dự án có bước B0 hay không (dự án mới có, dự án cũ không).
 export function requirementOf(nodeId: string, hasB0 = true): string | undefined {
-  if (nodeId === 'A1' && !hasB0) return A1_LEGACY_NO_B0
+  if (!hasB0) {
+    if (nodeId === 'A1') return A1_LEGACY_NO_B0
+    if (nodeId === 'B1') return B1_LEGACY_NO_B0
+  }
   return NODE_REQUIREMENTS[nodeId]
 }
