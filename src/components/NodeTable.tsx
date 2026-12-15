@@ -630,14 +630,32 @@ export function NodeTable({
                     )}
                     {(attachments.length > 0 || NODE_REQUIREMENTS[node.node_id]) && (
                       <span className="result-meta">
-                        {attachments.length > 0 && (
-                          <span
-                            className="result-att-badge"
-                            title={`${attachments.length} file đính kèm`}
+                        {attachments.map((att, idx) => (
+                          <a
+                            key={`${att.url}-${idx}`}
+                            className="result-att-file"
+                            href={att.url}
+                            title={`Mở / xem: ${att.name || att.url}`}
+                            target={isPreviewable(att) ? undefined : '_blank'}
+                            rel="noopener noreferrer"
+                            download={isPreviewable(att) ? undefined : att.name || undefined}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              if (isPreviewable(att)) {
+                                e.preventDefault()
+                                setImgPreview({
+                                  url: att.url,
+                                  name: att.name || att.url,
+                                  nodeId: node.node_id,
+                                  nodeName: node.node_name || node.node_id,
+                                })
+                              }
+                            }}
                           >
-                            📎 {attachments.length}
-                          </span>
-                        )}
+                            {fileIcon(att)}{' '}
+                            <span className="result-att-name">{att.name || att.url}</span>
+                          </a>
+                        ))}
                         {NODE_REQUIREMENTS[node.node_id] && (
                           <span
                             className="result-req-flag"
