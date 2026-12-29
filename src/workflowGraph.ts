@@ -28,7 +28,8 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
   { code: 'C3', stage: 'C', stageName: 'Bao bì', name: 'Ý tưởng thiết kế', dept: 'TK', duration: 1, after: ['B5', 'C2'] },
   { code: 'C4', stage: 'C', stageName: 'Bao bì', name: 'Thiết kế bao bì', dept: 'TK', duration: 7, after: ['E1', 'C3'] },
   { code: 'C5', stage: 'C', stageName: 'Bao bì', name: 'Thiết kế duyệt in', dept: 'TK', duration: 3, after: ['E2'] },
-  { code: 'D1', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Đánh giá khả thi công bố', dept: '', duration: 5, after: ['B8'] },
+  // D1 ↔ D2 chạy SONG SONG (cùng phụ thuộc B7, cùng số ngày) nên ngày dự kiến D1 đi theo D2.
+  { code: 'D1', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Đánh giá khả thi công bố', dept: '', duration: 25, after: ['B7'] },
   { code: 'D2', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Pha mẫu & sửa mẫu', dept: 'PP', duration: 25, after: ['B7'] },
   { code: 'D3', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Phê duyệt NCC gia công', dept: 'PP', duration: 7, after: ['D2'] },
   { code: 'D4', stage: 'D', stageName: 'Khả thi sản xuất', name: 'Theo dõi độ ổn định chính thức tại nhà máy', dept: 'PP', duration: 90, after: ['D3'] },
@@ -47,7 +48,7 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
 // Backend là nơi thực thi (services/projectService.js -> updateProjectNode);
 // ở đây chỉ để giao diện báo trước cho người sửa. ĐỒNG BỘ THỦ CÔNG với
 // backend/src/constants/workflowNodes.js.
-export const TWIN_DURATION_PAIRS: [string, string][] = [['G2', 'G3']]
+export const TWIN_DURATION_PAIRS: [string, string][] = [['G2', 'G3'], ['D1', 'D2']]
 
 const TWIN_OF: Record<string, string> = Object.fromEntries(
   TWIN_DURATION_PAIRS.flatMap(([a, b]) => [
